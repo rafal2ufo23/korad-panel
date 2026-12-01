@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -289,7 +290,10 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     private void StartPolling()
     {
         _pollCts = new CancellationTokenSource();
-        _ = PollLoopAsync(_pollCts.Token);
+        var ct = _pollCts.Token;
+        // Polling runs on a worker thread so that UI work (rendering, chart) never delays the
+        // serial communication; results are posted to the UI thread.
+        _ = Task.Run(() => PollLoopAsync(ct), ct);
     }
 
     private void StopPolling()
@@ -299,6 +303,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         _pollCts = null;
     }
 
+    /// <summary>Runs on a worker thread; every UI/view-model update is posted to the UI thread.</summary>
     private async Task PollLoopAsync(CancellationToken ct)
     {
         using var _ = _connection.Transport.BeginBackground();
@@ -309,36 +314,53 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
             var started = DateTime.Now;
             try
             {
-                var v = await Psu.GetOutputVoltageAsync(ct);
-                var i = await Psu.GetOutputCurrentAsync(ct);
-                var st = await Psu.GetStatusAsync(ct);
-                if (++cycle % SetpointRefreshEvery == 0) await RefreshSetpointsAsync(force: false, ct);
+                var v = await Psu.GetOutputVoltageAsync(ct).ConfigureAwait(false);
+                var i = await Psu.GetOutputCurrentAsync(ct).ConfigureAwait(false);
+                var st = await Psu.GetStatusAsync(ct).ConfigureAwait(false);
+                (double V, double A)? setpoints = null;
+                if (++cycle % SetpointRefreshEvery == 0)
+                {
+                    var vset = await Psu.GetVoltageSetpointAsync(ct).ConfigureAwait(false);
+                    var iset = await Psu.GetCurrentSetpointAsync(ct).ConfigureAwait(false);
+                    setpoints = (vset, iset);
+                }
                 if (ct.IsCancellationRequested) break;
 
-                ApplyReadings(started, v, i, st);
-                if (!CommOk) _log(LogKind.Info, Loc.T("Log.CommRestored"));
                 failures = 0;
-                CommOk = true;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (ct.IsCancellationRequested) return;
+                    ApplyReadings(started, v, i, st);
+                    if (setpoints is { } sp) ApplySetpoints(sp.V, sp.A, force: false);
+                    if (!CommOk) _log(LogKind.Info, Loc.T("Log.CommRestored"));
+                    CommOk = true;
+                });
             }
             catch (OperationCanceledException) { break; }
             catch when (ct.IsCancellationRequested || !_connection.IsConnected) { break; } // user disconnected mid-query
             catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException)
             {
-                _log(LogKind.Error, Loc.F("Log.PortLost", Loc.Error(ex)));
-                _connection.Disconnect();
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (!_connection.IsConnected) return;
+                    _log(LogKind.Error, Loc.F("Log.PortLost", Loc.Error(ex)));
+                    _connection.Disconnect();
+                });
                 break;
             }
             catch (Exception ex)
             {
                 if (++failures == FailuresBeforeWarning)
-                {
-                    CommOk = false;
-                    _log(LogKind.Error, Loc.F("Log.NoReply", Loc.Error(ex)));
-                }
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        CommOk = false;
+                        _log(LogKind.Error, Loc.F("Log.NoReply", Loc.Error(ex)));
+                    });
             }
 
+            // Keep at least a few ms free so that user commands (Set, ON/OFF…) get the port promptly.
             var wait = PollInterval - (int)(DateTime.Now - started).TotalMilliseconds;
-            try { await Task.Delay(Math.Max(wait, 10), ct); }
+            try { await Task.Delay(Math.Max(wait, 5), ct).ConfigureAwait(false); }
             catch (OperationCanceledException) { break; }
         }
     }
@@ -362,23 +384,29 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(SampleCountText));
     }
 
+    /// <summary>UI thread: shows the supply's setpoints; the input fields follow unless the user is editing them.</summary>
+    private void ApplySetpoints(double vset, double iset, bool force)
+    {
+        DeviceVoltageSetpoint = vset;
+        DeviceCurrentSetpoint = iset;
+        UpdateActiveMemory();
+
+        _suppressCommands = true;
+        try
+        {
+            if (force || !_voltageEditDirty) { VoltageSetpoint = (decimal)vset; _voltageEditDirty = false; }
+            if (force || !_currentEditDirty) { CurrentSetpoint = (decimal)iset; _currentEditDirty = false; }
+        }
+        finally { _suppressCommands = false; }
+    }
+
     private async Task RefreshSetpointsAsync(bool force, CancellationToken ct = default)
     {
         try
         {
             var vset = await Psu.GetVoltageSetpointAsync(ct);
             var iset = await Psu.GetCurrentSetpointAsync(ct);
-            DeviceVoltageSetpoint = vset;
-            DeviceCurrentSetpoint = iset;
-            UpdateActiveMemory();
-
-            _suppressCommands = true;
-            try
-            {
-                if (force || !_voltageEditDirty) { VoltageSetpoint = (decimal)vset; _voltageEditDirty = false; }
-                if (force || !_currentEditDirty) { CurrentSetpoint = (decimal)iset; _currentEditDirty = false; }
-            }
-            finally { _suppressCommands = false; }
+            ApplySetpoints(vset, iset, force);
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex) when (force)

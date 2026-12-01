@@ -21,7 +21,9 @@ public sealed class SerialConnectionSettings
 
     /// <summary>
     /// Minimum pause between consecutive commands. KORAD firmware has no command terminator –
-    /// commands are separated by silence on the line, so this must not be too short.
+    /// commands are separated by silence on the line. Applies after commands without a reply
+    /// (VSET1:…, OUT1…); after a query the reply itself marks the end of the command, so queries
+    /// follow each other without a pause (measured on a KA3005P: reply ~15 ms after the query).
     /// </summary>
     public int CommandDelayMs { get; set; } = 50;
 

@@ -25,6 +25,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _selectedLanguage = Loc.Languages.FirstOrDefault(l => l.Code == main.Language) ?? Loc.Languages[0];
         _originalSerial = main.Connection.BuildSettings();
         _selectedTheme = ThemeOptions.First(o => o.Value == main.Theme);
+        _pollIntervalMs = main.ControlPanel.PollIntervalMs;
+        _selectedChartWindow = main.ControlPanel.SelectedChartWindow;
     }
 
     /// <summary>Raised when the window should close.</summary>
@@ -50,9 +52,18 @@ public sealed partial class SettingsViewModel : ViewModelBase
     /// <summary>Live preview; reverted on cancel.</summary>
     partial void OnSelectedLanguageChanged(LanguageInfo value) => Loc.SetLanguage(value.Code);
 
+    // ---------- measurement (applied on Save) ----------
+    [ObservableProperty] private int? _pollIntervalMs;
+
+    public IReadOnlyList<Option<int>> ChartWindows => _main.ControlPanel.ChartWindows;
+
+    [ObservableProperty] private Option<int> _selectedChartWindow;
+
     [RelayCommand]
     private void Save()
     {
+        if (PollIntervalMs is { } ms) _main.ControlPanel.PollIntervalMs = Math.Clamp(ms, 100, 5000);
+        _main.ControlPanel.SelectedChartWindow = SelectedChartWindow;
         _main.Theme = SelectedTheme.Value;
         _main.Language = SelectedLanguage.Code;
         _main.SaveSettings();

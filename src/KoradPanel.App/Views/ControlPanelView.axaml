@@ -230,13 +230,7 @@
       <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-            <TextBlock Classes="muted" Text="{DynamicResource Chart.Window}" />
-            <ComboBox ItemsSource="{Binding ChartWindows}" SelectedItem="{Binding SelectedChartWindow}" MinWidth="90" />
-            <TextBlock Classes="muted" Text="{DynamicResource Chart.Refresh}" Margin="8,0,0,0" />
-            <NumericUpDown Value="{Binding PollIntervalMs}" Minimum="100" Maximum="5000" Increment="50"
-                           ToolTip.Tip="{DynamicResource Chart.RefreshTip}"
-                           FormatString="0" Width="120" />
-            <CheckBox Content="{DynamicResource Chart.AutoScale}" IsChecked="{Binding ChartAutoScale}" Margin="8,0,0,0" />
+            <CheckBox Content="{DynamicResource Chart.AutoScale}" IsChecked="{Binding ChartAutoScale}" />
             <Button Content="{DynamicResource Common.Clear}" Command="{Binding ClearChartCommand}" />
             <Button Content="{DynamicResource Chart.Export}" Command="{Binding ExportCsvCommand}" />
           </StackPanel>

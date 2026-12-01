@@ -48,5 +48,8 @@ while True:
         buf += os.read(master, 256); continue
     if buf:
         cmd = buf.decode(errors='replace'); buf=b''
-        sys.stderr.write(f"RX {cmd!r} -> "); rep = handle(cmd); sys.stderr.write(f"{rep!r}\n"); sys.stderr.flush()
+        sys.stderr.write(f"RX {cmd!r} -> ")
+        try: rep = handle(cmd)
+        except Exception as e: rep = None; sys.stderr.write(f"ERROR {e} ")   # e.g. two commands without a pause
+        sys.stderr.write(f"{rep!r}\n"); sys.stderr.flush()
         if rep: os.write(master, rep)

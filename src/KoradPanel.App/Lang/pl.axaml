@@ -86,12 +86,15 @@
   <sys:String x:Key="Comm.Timeout">Timeout [ms]</sys:String>
   <sys:String x:Key="Comm.TimeoutTip" xml:space="preserve">Maksymalny czas oczekiwania na odpowiedź zasilacza&#10;Zakres: 50–10000 ms</sys:String>
   <sys:String x:Key="Comm.Delay">Przerwa [ms]</sys:String>
-  <sys:String x:Key="Comm.DelayTip" xml:space="preserve">Minimalny odstęp między komendami (protokół KORAD nie ma znaku końca linii)&#10;Zakres: 0–2000 ms</sys:String>
+  <sys:String x:Key="Comm.DelayTip" xml:space="preserve">Przerwa po komendach bez odpowiedzi (ustawianie wartości, ON/OFF) – protokół KORAD nie ma znaku końca linii. Zapytania jej nie potrzebują.&#10;Zakres: 0–2000 ms</sys:String>
   <sys:String x:Key="Set.Title">Ustawienia</sys:String>
   <sys:String x:Key="Set.Save">Zapisz</sys:String>
   <sys:String x:Key="Set.Cancel">Anuluj</sys:String>
   <sys:String x:Key="Set.TabGeneral">Ogólne</sys:String>
   <sys:String x:Key="Set.TabComm">Komunikacja</sys:String>
+  <sys:String x:Key="Set.TabMeasurement">Pomiary</sys:String>
+  <sys:String x:Key="Set.Measurement">POMIARY I WYKRES</sys:String>
+  <sys:String x:Key="Set.ChartWindow">Okno czasowe wykresu</sys:String>
   <sys:String x:Key="Set.Appearance">WYGLĄD</sys:String>
   <sys:String x:Key="Set.Language">Język</sys:String>
   <sys:String x:Key="Set.LanguageSection">JĘZYK</sys:String>
@@ -126,7 +129,6 @@
   <sys:String x:Key="Panel.Store">Zapisz</sys:String>
   <sys:String x:Key="Panel.StoreTip">Zapisz bieżące nastawy w tej pamięci</sys:String>
   <sys:String x:Key="Chart.Title">WYKRES</sys:String>
-  <sys:String x:Key="Chart.Window">Okno</sys:String>
   <sys:String x:Key="Chart.Refresh">Odświeżanie [ms]</sys:String>
   <sys:String x:Key="Chart.RefreshTip" xml:space="preserve">Okres odczytu pomiarów&#10;Zakres: 100–5000 ms</sys:String>
   <sys:String x:Key="Chart.AutoScale">Autoskala</sys:String>

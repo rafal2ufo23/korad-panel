@@ -6,6 +6,9 @@ namespace KoradPanel.Core.Protocol;
 /// <summary>High level API of a single channel KORAD KA/KD power supply.</summary>
 public sealed class KoradPowerSupply(KoradSerialTransport transport, int channel = 1)
 {
+    /// <summary>Numeric replies are 5 characters ("12.34", "1.234"); STATUS? is a single byte.</summary>
+    private const int NumberReplyLength = 5, StatusReplyLength = 1;
+
     public KoradSerialTransport Transport { get; } = transport;
     public int Channel { get; } = channel;
 
@@ -14,7 +17,7 @@ public sealed class KoradPowerSupply(KoradSerialTransport transport, int channel
 
     public async Task<KoradStatus> GetStatusAsync(CancellationToken ct = default)
     {
-        var bytes = await Transport.QueryBytesAsync(KoradCommands.Status, ct).ConfigureAwait(false);
+        var bytes = await Transport.QueryBytesAsync(KoradCommands.Status, ct, StatusReplyLength).ConfigureAwait(false);
         if (bytes.Length == 0) throw new InvalidDataException("Empty reply to STATUS?.");
         return new KoradStatus(bytes[0]);
     }
@@ -34,7 +37,7 @@ public sealed class KoradPowerSupply(KoradSerialTransport transport, int channel
 
     private async Task<double> QueryNumberAsync(string cmd, CancellationToken ct)
     {
-        var reply = await Transport.QueryAsync(cmd, ct).ConfigureAwait(false);
+        var reply = await Transport.QueryAsync(cmd, ct, NumberReplyLength).ConfigureAwait(false);
         return ParseNumber(reply);
     }
 

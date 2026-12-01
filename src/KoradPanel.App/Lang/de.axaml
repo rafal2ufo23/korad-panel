@@ -86,12 +86,15 @@
   <sys:String x:Key="Comm.Timeout">Timeout [ms]</sys:String>
   <sys:String x:Key="Comm.TimeoutTip" xml:space="preserve">Maximale Wartezeit auf die Antwort des Netzgeräts&#10;Bereich: 50–10000 ms</sys:String>
   <sys:String x:Key="Comm.Delay">Pause [ms]</sys:String>
-  <sys:String x:Key="Comm.DelayTip" xml:space="preserve">Mindestabstand zwischen Befehlen (das KORAD-Protokoll hat kein Zeilenende-Zeichen)&#10;Bereich: 0–2000 ms</sys:String>
+  <sys:String x:Key="Comm.DelayTip" xml:space="preserve">Pause nach Befehlen ohne Antwort (Werte setzen, EIN/AUS) – das KORAD-Protokoll hat kein Zeilenende-Zeichen. Abfragen benötigen sie nicht.&#10;Bereich: 0–2000 ms</sys:String>
   <sys:String x:Key="Set.Title">Einstellungen</sys:String>
   <sys:String x:Key="Set.Save">Speichern</sys:String>
   <sys:String x:Key="Set.Cancel">Abbrechen</sys:String>
   <sys:String x:Key="Set.TabGeneral">Allgemein</sys:String>
   <sys:String x:Key="Set.TabComm">Kommunikation</sys:String>
+  <sys:String x:Key="Set.TabMeasurement">Messung</sys:String>
+  <sys:String x:Key="Set.Measurement">MESSUNG UND DIAGRAMM</sys:String>
+  <sys:String x:Key="Set.ChartWindow">Zeitfenster des Diagramms</sys:String>
   <sys:String x:Key="Set.Appearance">DARSTELLUNG</sys:String>
   <sys:String x:Key="Set.Language">Sprache</sys:String>
   <sys:String x:Key="Set.LanguageSection">SPRACHE</sys:String>
@@ -126,7 +129,6 @@
   <sys:String x:Key="Panel.Store">Speichern</sys:String>
   <sys:String x:Key="Panel.StoreTip">Aktuelle Sollwerte in diesem Speicher ablegen</sys:String>
   <sys:String x:Key="Chart.Title">DIAGRAMM</sys:String>
-  <sys:String x:Key="Chart.Window">Zeitfenster</sys:String>
   <sys:String x:Key="Chart.Refresh">Aktualisierung [ms]</sys:String>
   <sys:String x:Key="Chart.RefreshTip" xml:space="preserve">Abfrageintervall der Messwerte&#10;Bereich: 100–5000 ms</sys:String>
   <sys:String x:Key="Chart.AutoScale">Autoskalierung</sys:String>

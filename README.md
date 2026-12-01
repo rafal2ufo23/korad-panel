@@ -73,7 +73,11 @@ It simulates a KA3005P with a 10 Ω load (CV→CC transition when the current is
 
 * Link: 9600 bd, 8N1, no flow control (application defaults).
 * Commands have no line terminator — the end of a reply is detected by silence on the line,
-  and there must be a gap between commands (the "Delay [ms]" parameter, 50 ms by default).
+  so after a command without a reply (setting values, ON/OFF) there must be a pause before the
+  next one (the "Delay [ms]" parameter, 50 ms by default). After a query the reply itself marks
+  the end of the command, so queries follow each other without a pause.
+  Replies with a known length (numbers: 5 characters, `STATUS?`: 1 byte) are complete as soon as
+  they arrive; only replies of unknown length (`*IDN?`) wait for silence on the line.
 * `STATUS?` returns a single binary byte (also shown as HEX in the log).
 
 ## Linux

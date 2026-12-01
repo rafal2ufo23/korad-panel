@@ -86,12 +86,15 @@
   <sys:String x:Key="Comm.Timeout">Timeout [ms]</sys:String>
   <sys:String x:Key="Comm.TimeoutTip" xml:space="preserve">Maximum time to wait for the power supply to answer&#10;Range: 50–10000 ms</sys:String>
   <sys:String x:Key="Comm.Delay">Delay [ms]</sys:String>
-  <sys:String x:Key="Comm.DelayTip" xml:space="preserve">Minimum gap between commands (the KORAD protocol has no line terminator)&#10;Range: 0–2000 ms</sys:String>
+  <sys:String x:Key="Comm.DelayTip" xml:space="preserve">Pause after commands without a reply (setting values, ON/OFF) – the KORAD protocol has no line terminator. Queries do not need it.&#10;Range: 0–2000 ms</sys:String>
   <sys:String x:Key="Set.Title">Settings</sys:String>
   <sys:String x:Key="Set.Save">Save</sys:String>
   <sys:String x:Key="Set.Cancel">Cancel</sys:String>
   <sys:String x:Key="Set.TabGeneral">General</sys:String>
   <sys:String x:Key="Set.TabComm">Communication</sys:String>
+  <sys:String x:Key="Set.TabMeasurement">Measurement</sys:String>
+  <sys:String x:Key="Set.Measurement">MEASUREMENT AND CHART</sys:String>
+  <sys:String x:Key="Set.ChartWindow">Chart time window</sys:String>
   <sys:String x:Key="Set.Appearance">APPEARANCE</sys:String>
   <sys:String x:Key="Set.Language">Language</sys:String>
   <sys:String x:Key="Set.LanguageSection">LANGUAGE</sys:String>
@@ -126,7 +129,6 @@
   <sys:String x:Key="Panel.Store">Save</sys:String>
   <sys:String x:Key="Panel.StoreTip">Save the current setpoints to this memory</sys:String>
   <sys:String x:Key="Chart.Title">CHART</sys:String>
-  <sys:String x:Key="Chart.Window">Window</sys:String>
   <sys:String x:Key="Chart.Refresh">Refresh [ms]</sys:String>
   <sys:String x:Key="Chart.RefreshTip" xml:space="preserve">Measurement polling period&#10;Range: 100–5000 ms</sys:String>
   <sys:String x:Key="Chart.AutoScale">Auto scale</sys:String>

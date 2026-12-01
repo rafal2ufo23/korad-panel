@@ -81,6 +81,27 @@
         </ScrollViewer>
       </TabItem>
 
+      <TabItem Header="{DynamicResource Set.TabMeasurement}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="12">
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="section" Text="{DynamicResource Set.Measurement}" />
+                <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto" RowSpacing="10">
+                  <TextBlock Classes="label" Text="{DynamicResource Chart.Refresh}" />
+                  <NumericUpDown Grid.Column="1" Value="{Binding PollIntervalMs}" Minimum="100" Maximum="5000"
+                                 Increment="50" FormatString="0" ToolTip.Tip="{DynamicResource Chart.RefreshTip}" />
+
+                  <TextBlock Grid.Row="1" Classes="label" Text="{DynamicResource Set.ChartWindow}" />
+                  <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding ChartWindows}" SelectedItem="{Binding SelectedChartWindow}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
       <TabItem Header="{DynamicResource Set.TabComm}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <views:CommunicationSettingsView DataContext="{Binding Connection}" Margin="0,0,4,0" />

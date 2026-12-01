@@ -21,6 +21,10 @@ public sealed class KoradSerialTransport : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly Stopwatch _sinceLastCommand = Stopwatch.StartNew();
+    // True when the previous command got no reply (VSET1:…, OUT1…): the device recognises the end of
+    // such a command only by silence, so the next command must wait CommandDelayMs. After a query the
+    // received reply already marks the end of the command and no extra pause is needed.
+    private bool _lastWasWriteOnly;
     private readonly AsyncLocal<bool> _background = new();
     private SerialPort? _port;
 
@@ -80,14 +84,26 @@ public sealed class KoradSerialTransport : IDisposable
     }
 
     public Task SendAsync(string command, CancellationToken ct = default) =>
-        RunLockedAsync(bg => { WriteCore(command, bg); return true; }, ct);
+        RunLockedAsync(bg => { WriteCore(command, bg); _lastWasWriteOnly = true; return true; }, ct);
 
-    public Task<byte[]> QueryBytesAsync(string command, CancellationToken ct = default) =>
-        RunLockedAsync(bg => { WriteCore(command, bg); return ReadReplyCore(bg, ct); }, ct);
+    /// <param name="expectedLength">
+    /// Known reply length in bytes (e.g. 5 for "12.34", 1 for STATUS?). The reply is complete as soon
+    /// as that many bytes arrived, which saves the end-of-reply silence detection. Null = unknown
+    /// length (e.g. *IDN?): the reply ends after a short silence on the line.
+    /// </param>
+    public Task<byte[]> QueryBytesAsync(string command, CancellationToken ct = default, int? expectedLength = null) =>
+        RunLockedAsync(bg =>
+        {
+            WriteCore(command, bg);
+            _lastWasWriteOnly = true;   // until a reply has actually been received
+            var reply = ReadReplyCore(bg, expectedLength, ct);
+            _lastWasWriteOnly = false;
+            return reply;
+        }, ct);
 
-    public async Task<string> QueryAsync(string command, CancellationToken ct = default)
+    public async Task<string> QueryAsync(string command, CancellationToken ct = default, int? expectedLength = null)
     {
-        var bytes = await QueryBytesAsync(command, ct).ConfigureAwait(false);
+        var bytes = await QueryBytesAsync(command, ct, expectedLength).ConfigureAwait(false);
         return Encoding.ASCII.GetString(bytes).TrimEnd('\0', '\r', '\n', ' ');
     }
 
@@ -97,7 +113,7 @@ public sealed class KoradSerialTransport : IDisposable
         await _lock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var wait = Settings.CommandDelayMs - (int)_sinceLastCommand.ElapsedMilliseconds;
+            var wait = _lastWasWriteOnly ? Settings.CommandDelayMs - (int)_sinceLastCommand.ElapsedMilliseconds : 0;
             if (wait > 0) await Task.Delay(wait, ct).ConfigureAwait(false);
             return await Task.Run(() => action(background), ct).ConfigureAwait(false);
         }
@@ -120,7 +136,7 @@ public sealed class KoradSerialTransport : IDisposable
         Traffic?.Invoke(this, new TrafficEvent(DateTime.Now, TrafficDirection.Tx, bytes, background));
     }
 
-    private byte[] ReadReplyCore(bool background, CancellationToken ct)
+    private byte[] ReadReplyCore(bool background, int? expectedLength, CancellationToken ct)
     {
         var port = RequirePort();
         var result = new List<byte>(32);
@@ -142,6 +158,7 @@ public sealed class KoradSerialTransport : IDisposable
                 var n = port.Read(buf, 0, Math.Min(buf.Length, available));
                 for (var i = 0; i < n; i++) result.Add(buf[i]);
                 idle.Restart();
+                if (expectedLength is { } len && result.Count >= len) break;   // complete reply
                 continue;
             }
 
