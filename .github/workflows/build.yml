@@ -1,0 +1,128 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP_PROJECT: src/KoradPanel.App/KoradPanel.App.csproj
+  SOLUTION: KoradPanel.sln
+  BUILD_CONFIGURATION: Release
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Update build number
+        id: version
+        shell: pwsh
+        run: |
+          $xml = [Xml] (Get-Content "Directory.Build.props")
+          $version = $xml.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $fullVersion = "$version.$env:GITHUB_RUN_NUMBER".Replace(' ', '')
+          Write-Host "Build number: $fullVersion"
+          "version=$fullVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+  build:
+    needs: version
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: true
+      matrix:
+        rid: [win-x64, linux-x64]
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      OUT_DIR: publish/${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore ${{ env.APP_PROJECT }} -r ${{ matrix.rid }}
+
+      - name: Publish
+        run: >
+          dotnet publish ${{ env.APP_PROJECT }}
+          --configuration ${{ env.BUILD_CONFIGURATION }}
+          --runtime ${{ matrix.rid }}
+          --self-contained true
+          --no-restore
+          --output ${{ env.OUT_DIR }}
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none
+          -p:Version=${{ env.VERSION }}
+
+      - name: Package
+        run: |
+          name="KoradPanel-${VERSION}-${{ matrix.rid }}"
+          mkdir -p dist
+          cd "$OUT_DIR"
+          rm -f *.pdb   # symbole natywnych bibliotek (SkiaSharp, HarfBuzz) - ~100 MB
+          if [[ "${{ matrix.rid }}" == win-* ]]; then
+            zip -r -9 "$GITHUB_WORKSPACE/dist/$name.zip" .
+          else
+            chmod +x KoradPanel
+            tar -czf "$GITHUB_WORKSPACE/dist/$name.tar.gz" .
+          fi
+          ls -la "$GITHUB_WORKSPACE/dist"
+
+      - name: Build .deb package
+        if: matrix.rid == 'linux-x64'
+        run: tools/build-deb.sh "$OUT_DIR" "$VERSION" dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: KoradPanel-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: dist
+          pattern: KoradPanel-*
+          merge-multiple: true
+
+      - name: Tag commit
+        run: |
+          git tag "$VERSION" "$GITHUB_SHA"
+          git push origin "$VERSION"
+
+      - name: Create draft release
+        run: >
+          gh release create "$VERSION" dist/*
+          --draft
+          --title "KORAD Panel $VERSION"
+          --generate-notes
+          --verify-tag
