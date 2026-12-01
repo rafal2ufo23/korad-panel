@@ -22,16 +22,10 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         Transport.Traffic += OnTraffic;
         PowerSupply = new KoradPowerSupply(Transport);
 
-        _baudRate = initial.BaudRate;
-        _dataBits = initial.DataBits;
-        _selectedParity = ParityOptions.FirstOrDefault(o => o.Value == initial.Parity) ?? ParityOptions[0];
-        _selectedStopBits = StopBitsOptions.FirstOrDefault(o => o.Value == initial.StopBits) ?? StopBitsOptions[0];
-        _selectedHandshake = HandshakeOptions.FirstOrDefault(o => o.Value == initial.Handshake) ?? HandshakeOptions[0];
-        _dtrEnable = initial.DtrEnable;
-        _rtsEnable = initial.RtsEnable;
-        _readTimeoutMs = initial.ReadTimeoutMs;
-        _commandDelayMs = initial.CommandDelayMs;
-        _preferredPortName = initial.PortName;
+        _selectedParity = ParityOptions[0];
+        _selectedStopBits = StopBitsOptions[0];
+        _selectedHandshake = HandshakeOptions[0];
+        ApplySettings(initial);
 
         RefreshPorts();
 
@@ -83,9 +77,12 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand))]
+    [NotifyPropertyChangedFor(nameof(StatusText), nameof(StatusDetails))]
     private SerialPortInfo? _selectedPort;
 
-    [ObservableProperty] private int _baudRate;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusDetails))]
+    private int _baudRate;
     [ObservableProperty] private int _dataBits;
     [ObservableProperty] private Option<Parity> _selectedParity;
     [ObservableProperty] private Option<StopBits> _selectedStopBits;
@@ -97,7 +94,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 
     // ---------- state ----------
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanEditSettings), nameof(ConnectButtonText), nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(CanEditSettings), nameof(ConnectButtonText), nameof(StatusText), nameof(StatusDetails))]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand), nameof(IdentifyCommand), nameof(ScanCommand))]
     private bool _isConnected;
 
@@ -116,8 +113,12 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
     public string ConnectButtonText => IsConnected ? "Rozłącz" : "Połącz";
 
     public string StatusText => IsConnected
-        ? $"Połączono: {Transport.Settings}" + (DeviceIdentity is null ? "" : $"  |  {DeviceIdentity}")
-        : "Rozłączono";
+        ? (DeviceIdentity ?? "Urządzenie nie odpowiada")
+        : SelectedPort is null ? "Rozłączono — wybierz port w ustawieniach" : "Rozłączono";
+
+    public string StatusDetails => IsConnected
+        ? Transport.Settings.ToString()
+        : SelectedPort is null ? "" : $"{SelectedPort.PortName} {BaudRate} bd";
 
     public SerialConnectionSettings BuildSettings() => new()
     {
@@ -319,16 +320,25 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void RestoreDefaults()
     {
-        var d = new SerialConnectionSettings();
-        BaudRate = d.BaudRate;
-        DataBits = d.DataBits;
-        SelectedParity = ParityOptions.First(o => o.Value == d.Parity);
-        SelectedStopBits = StopBitsOptions.First(o => o.Value == d.StopBits);
-        SelectedHandshake = HandshakeOptions.First(o => o.Value == d.Handshake);
-        DtrEnable = d.DtrEnable;
-        RtsEnable = d.RtsEnable;
-        ReadTimeoutMs = d.ReadTimeoutMs;
-        CommandDelayMs = d.CommandDelayMs;
+        var d = new SerialConnectionSettings { PortName = SelectedPort?.PortName ?? _preferredPortName };
+        ApplySettings(d);
+    }
+
+    /// <summary>Loads parameters into the editor (startup, "restore defaults", cancel in the settings window).</summary>
+    public void ApplySettings(SerialConnectionSettings s)
+    {
+        BaudRate = s.BaudRate;
+        DataBits = s.DataBits;
+        SelectedParity = ParityOptions.FirstOrDefault(o => o.Value == s.Parity) ?? ParityOptions[0];
+        SelectedStopBits = StopBitsOptions.FirstOrDefault(o => o.Value == s.StopBits) ?? StopBitsOptions[0];
+        SelectedHandshake = HandshakeOptions.FirstOrDefault(o => o.Value == s.Handshake) ?? HandshakeOptions[0];
+        DtrEnable = s.DtrEnable;
+        RtsEnable = s.RtsEnable;
+        ReadTimeoutMs = s.ReadTimeoutMs;
+        CommandDelayMs = s.CommandDelayMs;
+        _preferredPortName = s.PortName;
+        var port = Ports.FirstOrDefault(p => p.PortName == s.PortName);
+        if (port is not null) SelectedPort = port;
     }
 
     private void OnTraffic(object? sender, TrafficEvent e) =>

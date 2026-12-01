@@ -72,8 +72,9 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(CurrentSetpointText))]
     private double? _deviceCurrentSetpoint;
 
-    public string VoltageSetpointText => DeviceVoltageSetpoint is { } v ? $"Nastawa: {v.ToString("0.00", CultureInfo.InvariantCulture)} V" : "Nastawa: —";
-    public string CurrentSetpointText => DeviceCurrentSetpoint is { } a ? $"Nastawa: {a.ToString("0.000", CultureInfo.InvariantCulture)} A" : "Nastawa: —";
+    /// <summary>Setpoint stored in the supply (VSET?/ISET?), formatted like the readout display.</summary>
+    public string VoltageSetpointText => IsActive && DeviceVoltageSetpoint is { } v ? v.ToString("00.00", CultureInfo.InvariantCulture) : "--.--";
+    public string CurrentSetpointText => IsActive && DeviceCurrentSetpoint is { } a ? a.ToString("0.000", CultureInfo.InvariantCulture) : "-.---";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(VoltageSlider))]
@@ -145,6 +146,8 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(VoltageText));
         OnPropertyChanged(nameof(CurrentText));
         OnPropertyChanged(nameof(PowerText));
+        OnPropertyChanged(nameof(VoltageSetpointText));
+        OnPropertyChanged(nameof(CurrentSetpointText));
         OnPropertyChanged(nameof(ModeText));
 
         if (!IsActive)

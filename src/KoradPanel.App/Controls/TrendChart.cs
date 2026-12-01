@@ -36,7 +36,7 @@ public sealed class TrendChart : Control
         AvaloniaProperty.Register<TrendChart, IBrush>(nameof(CurrentBrush), new SolidColorBrush(Color.Parse("#4DABF7")));
 
     public static readonly StyledProperty<IBrush> CcBrushProperty =
-        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(CcBrush), new SolidColorBrush(Color.Parse("#55D93025")));
+        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(CcBrush), new SolidColorBrush(Color.Parse("#55C62828")));
 
     static TrendChart()
     {
@@ -53,7 +53,7 @@ public sealed class TrendChart : Control
     public IBrush CurrentBrush { get => GetValue(CurrentBrushProperty); set => SetValue(CurrentBrushProperty, value); }
     public IBrush CcBrush { get => GetValue(CcBrushProperty); set => SetValue(CcBrushProperty, value); }
 
-    private static readonly IBrush Background = new SolidColorBrush(Color.FromRgb(0x12, 0x12, 0x12));
+    private static readonly IBrush Background = new SolidColorBrush(Color.FromRgb(0x1D, 0x1E, 0x21));
     private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromArgb(0x80, 0x60, 0x60, 0x60)), 1);
     private static readonly IPen FramePen = new Pen(new SolidColorBrush(Color.FromRgb(0x80, 0x80, 0x80)), 1);
     private static readonly IBrush LabelBrush = new SolidColorBrush(Color.FromRgb(0xB0, 0xB8, 0xB0));
@@ -77,7 +77,7 @@ public sealed class TrendChart : Control
         var bounds = new Rect(Bounds.Size);
         ctx.FillRectangle(Background, bounds);
 
-        const double left = 46, right = 46, top = 10, bottom = 22;
+        const double left = 46, right = 46, top = 10, bottom = 26;
         var plot = new Rect(left, top, Math.Max(10, bounds.Width - left - right), Math.Max(10, bounds.Height - top - bottom));
 
         // ----- time range -----
@@ -153,7 +153,7 @@ public sealed class TrendChart : Control
             ctx.DrawLine(GridPen, new Point(x, plot.Top), new Point(x, plot.Bottom));
             var t = start + TimeSpan.FromTicks(window.Ticks * k / vLines);
             var label = t.ToString(window.TotalMinutes > 10 ? "HH:mm" : "mm:ss");
-            DrawText(ctx, label, LabelBrush, new Point(x, plot.Bottom + 3), TextAnchor.TopCenter);
+            DrawText(ctx, label, LabelBrush, new Point(x, plot.Bottom + 8), TextAnchor.TopCenter);
         }
         ctx.DrawRectangle(null, FramePen, plot);
 

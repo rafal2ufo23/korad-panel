@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:KoradPanel.App.ViewModels"
+             xmlns:core="using:KoradPanel.Core.Serial"
+             mc:Ignorable="d" d:DesignWidth="560"
+             x:Class="KoradPanel.App.Views.CommunicationSettingsView"
+             x:DataType="vm:ConnectionViewModel">
+  <StackPanel Spacing="12">
+    <Border Classes="inset" IsVisible="{Binding IsConnected}">
+      <TextBlock TextWrapping="Wrap" Text="Zasilacz jest połączony. Rozłącz go, aby zmienić parametry komunikacji." />
+    </Border>
+
+    <!-- Port -->
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="section" Text="PORT" />
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10" IsEnabled="{Binding CanEditSettings}">
+          <TextBlock Classes="label" Text="Port szeregowy" />
+          <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}"
+                      PlaceholderText="(brak portów)">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="core:SerialPortInfo">
+                  <StackPanel>
+                    <TextBlock Text="{Binding PortName}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Description}" Classes="muted" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="1" Content="⟳" Width="36" HorizontalContentAlignment="Center"
+                    ToolTip.Tip="Odśwież listę portów" Command="{Binding RefreshPortsCommand}" />
+          </Grid>
+
+          <TextBlock Grid.Row="1" Classes="label" Text="Port ręcznie" />
+          <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBox Text="{Binding ManualPortName}" PlaceholderText="np. COM7, /dev/pts/3" />
+            <Button Grid.Column="1" Content="Dodaj" Command="{Binding AddManualPortCommand}" />
+          </Grid>
+
+          <TextBlock Grid.Row="2" Classes="label" Text="Wykrywanie" />
+          <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6">
+            <Button Content="Wyszukaj zasilacz" Command="{Binding ScanCommand}"
+                    ToolTip.Tip="Odpytaj wszystkie porty komendą *IDN? i wybierz znaleziony zasilacz" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding IsBusy}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding BusyText}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                <ProgressBar IsIndeterminate="True" MinHeight="4" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="compact" Content="Przerwij" Command="{Binding CancelScanCommand}" />
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Line parameters -->
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="compact" Content="Przywróć domyślne"
+                  Command="{Binding RestoreDefaultsCommand}" IsEnabled="{Binding CanEditSettings}"
+                  ToolTip.Tip="9600 bd, 8N1, bez kontroli przepływu, timeout 500 ms, przerwa 50 ms" />
+          <TextBlock Classes="section" Text="PARAMETRY ŁĄCZA" />
+        </DockPanel>
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10"
+              IsEnabled="{Binding CanEditSettings}">
+          <TextBlock Grid.Row="0" Classes="label" Text="Prędkość [bd]" />
+          <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" />
+
+          <TextBlock Grid.Row="1" Classes="label" Text="Bity danych" />
+          <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" />
+
+          <TextBlock Grid.Row="2" Classes="label" Text="Parzystość" />
+          <ComboBox Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding ParityOptions}" SelectedItem="{Binding SelectedParity}" />
+
+          <TextBlock Grid.Row="3" Classes="label" Text="Bity stopu" />
+          <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding StopBitsOptions}" SelectedItem="{Binding SelectedStopBits}" />
+
+          <TextBlock Grid.Row="4" Classes="label" Text="Kontrola przepływu" />
+          <ComboBox Grid.Row="4" Grid.Column="1" HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding HandshakeOptions}" SelectedItem="{Binding SelectedHandshake}" />
+
+          <TextBlock Grid.Row="5" Classes="label" Text="Linie sterujące" />
+          <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="16">
+            <CheckBox Content="DTR" IsChecked="{Binding DtrEnable}" />
+            <CheckBox Content="RTS" IsChecked="{Binding RtsEnable}" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Protocol timing -->
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="section" Text="PROTOKÓŁ" />
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto" RowSpacing="10" IsEnabled="{Binding CanEditSettings}">
+          <TextBlock Grid.Row="0" Classes="label" Text="Timeout [ms]" />
+          <NumericUpDown Grid.Row="0" Grid.Column="1" Minimum="50" Maximum="10000" Increment="50"
+                         FormatString="0" Value="{Binding ReadTimeoutMs}"
+                         ToolTip.Tip="Maksymalny czas oczekiwania na odpowiedź zasilacza" />
+
+          <TextBlock Grid.Row="1" Classes="label" Text="Przerwa [ms]" />
+          <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="2000" Increment="10"
+                         FormatString="0" Value="{Binding CommandDelayMs}"
+                         ToolTip.Tip="Minimalny odstęp między komendami (protokół KORAD nie ma znaku końca linii)" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

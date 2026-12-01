@@ -1,34 +1,164 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- ===== Surfaces ===== -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+  </Style>
+
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource CardBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
     <Setter Property="Padding" Value="16" />
   </Style>
-  <Style Selector="Window">
-    <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+
+  <!-- Inset panel inside a card (e.g. device info) -->
+  <Style Selector="Border.inset">
+    <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
+    <Setter Property="Background" Value="{DynamicResource InsetBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="Padding" Value="10,8" />
   </Style>
-  <Style Selector="TextBlock.header">
-    <Setter Property="FontSize" Value="18" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Margin" Value="0,0,0,12" />
+
+  <!-- ===== Typography ===== -->
+  <!-- Card title: small caps-like section header, identical on every card -->
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.8" />
+    <Setter Property="Foreground" Value="{DynamicResource SectionBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBlock.label">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Margin" Value="0,0,12,0" />
   </Style>
   <Style Selector="TextBlock.muted">
-    <Setter Property="Opacity" Value="0.7" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
-  <Style Selector="Ellipse.led">
-    <Setter Property="Width" Value="12" />
-    <Setter Property="Height" Value="12" />
-    <Setter Property="Fill" Value="#888" />
+
+  <!-- ===== Controls: 3 px corners, uniform height ===== -->
+  <Style Selector="Button, ToggleButton, RepeatButton, ComboBox, TextBox, NumericUpDown, CheckBox, Expander, ProgressBar">
+    <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
   </Style>
-  <Style Selector="Ellipse.led.on">
-    <Setter Property="Fill" Value="#2ECC40" />
+  <Style Selector="Button, ToggleButton, ComboBox, TextBox, NumericUpDown">
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Button, ToggleButton">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.wide, ToggleButton.wide">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.compact">
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="Padding" Value="10,2" />
+  </Style>
+
+  <!-- Green "success" button (output ON) -->
+  <Style Selector="Button.success">
+    <Setter Property="Background" Value="#2E7D32" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.success:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#38913D" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.success:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#25692A" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <!-- Red "danger" button (output OFF) -->
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="#C62828" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#D63A3A" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#A82020" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <!-- Expander styled like a card -->
+  <Style Selector="Expander">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- ===== Indicators ===== -->
+  <Style Selector="Border.led">
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="Background" Value="#9AA0A8" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.led.on">
+    <Setter Property="Background" Value="#2EAD45" />
+  </Style>
+
+  <Style Selector="Border.badge">
+    <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="Background" Value="#7A808A" />
+    <Setter Property="MinWidth" Value="48" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.badge TextBlock">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.badge.cv">
+    <Setter Property="Background" Value="#2E7D32" />
+  </Style>
+  <Style Selector="Border.badge.cc">
+    <Setter Property="Background" Value="#C62828" />
+  </Style>
+
+  <!-- 7-segment-like readouts -->
+  <Style Selector="Border.display">
+    <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
+    <!-- slightly darker than the dark-theme panels #232427 (same colour as the chart background) -->
+    <Setter Property="Background" Value="#1D1E21" />
+    <Setter Property="BorderBrush" Value="#36383C" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="12,0,14,2" />
+  </Style>
+  <Style Selector="TextBlock.digits">
+    <Setter Property="FontFamily" Value="Consolas,DejaVu Sans Mono,Menlo,monospace" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="54" />
+    <Setter Property="Foreground" Value="#FF3030" />
+  </Style>
+  <Style Selector="TextBlock.display-label">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.8" />
+    <Setter Property="Foreground" Value="#8A8F96" />
+    <Setter Property="Margin" Value="0,6,0,0" />
+  </Style>
+  <!-- Setpoint display: green, readout: red -->
+  <Style Selector="TextBlock.digits.setpoint">
+    <Setter Property="Foreground" Value="#3DDC6A" />
+  </Style>
+  <Style Selector="TextBlock.unit">
+    <Setter Property="FontSize" Value="34" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="#D62828" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="10,0,0,0" />
+  </Style>
+  <Style Selector="TextBlock.unit.setpoint">
+    <Setter Property="Foreground" Value="#2FB858" />
   </Style>
 </Styles>

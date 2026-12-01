@@ -15,36 +15,49 @@
   </Design.DataContext>
 
   <DockPanel>
-    <!-- Status bar -->
-    <Border DockPanel.Dock="Bottom" Padding="12,6"
-            Background="{DynamicResource StatusBarBrush}"
-            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Ellipse Classes="led" Classes.on="{Binding Connection.IsConnected}" VerticalAlignment="Center" />
-        <TextBlock Text="{Binding Connection.StatusText}" VerticalAlignment="Center" />
-      </StackPanel>
+    <!-- Top bar: connection status, connect + settings -->
+    <Border DockPanel.Dock="Top" Padding="16,10"
+            Background="{DynamicResource CardBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button Classes="accent" MinWidth="120" HorizontalContentAlignment="Center"
+                  Content="{Binding Connection.ConnectButtonText}" Command="{Binding Connection.ConnectCommand}"
+                  ToolTip.Tip="Połącz z zasilaczem (port i parametry w Ustawieniach)" />
+          <Button Content="⚙  Ustawienia" MinWidth="120" HorizontalContentAlignment="Center"
+                  Click="OnSettingsClick" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="KORAD Panel" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+          <Border Width="1" Height="22" Background="{DynamicResource CardBorderBrush}" />
+          <Border Classes="led" Classes.on="{Binding Connection.IsConnected}" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Connection.StatusText}" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Connection.StatusDetails}" Classes="muted"
+                       IsVisible="{Binding Connection.StatusDetails, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <TextBlock Text="{Binding Connection.BusyText}" Classes="muted"
+                     IsVisible="{Binding Connection.IsBusy}" />
+        </StackPanel>
+      </DockPanel>
     </Border>
 
-    <Grid ColumnDefinitions="400,*" Margin="12" ColumnSpacing="12">
-      <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-        <views:ConnectionView DataContext="{Binding Connection}" Margin="0,0,4,0" />
-      </ScrollViewer>
-
+    <Grid Margin="12">
       <!-- Right column: control panel + collapsible communication log -->
-      <Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="12">
+      <Grid RowDefinitions="*,Auto" RowSpacing="12">
         <views:ControlPanelView Grid.Row="0" DataContext="{Binding ControlPanel}" ClipToBounds="True" />
 
         <Expander Grid.Row="1" IsExpanded="{Binding LogExpanded}" HorizontalAlignment="Stretch">
           <Expander.Header>
-            <TextBlock Text="Dziennik komunikacji" FontWeight="SemiBold" />
+            <TextBlock Classes="section" Text="DZIENNIK KOMUNIKACJI" />
           </Expander.Header>
           <DockPanel>
             <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" Margin="0,0,0,6">
               <CheckBox Content="Ramki TX/RX" IsChecked="{Binding LogTraffic}" />
               <CheckBox Content="Także odpytywanie" IsChecked="{Binding LogPolling}" IsEnabled="{Binding LogTraffic}" />
-              <Button Content="Wyczyść" Command="{Binding ClearLogCommand}" Padding="8,2" VerticalAlignment="Center" />
+              <Button Classes="compact" Content="Wyczyść" Command="{Binding ClearLogCommand}" VerticalAlignment="Center" />
             </WrapPanel>
-            <ListBox x:Name="LogList" ItemsSource="{Binding Log}" Height="160"
+            <ListBox x:Name="LogList" ItemsSource="{Binding Log}" Height="120"
                      FontFamily="Consolas,DejaVu Sans Mono,Menlo,monospace" FontSize="12" Background="Transparent"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListBox.Styles>

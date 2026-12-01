@@ -13,8 +13,23 @@ public partial class MainWindow : Window
         DataContextChanged += (_, _) =>
         {
             if (DataContext is MainWindowViewModel vm)
+            {
                 vm.Log.CollectionChanged += OnLogChanged;
+                vm.PropertyChanged += (_, e) =>
+                {
+                    // After expanding the log show the newest entries.
+                    if (e.PropertyName == nameof(MainWindowViewModel.LogExpanded) && vm.LogExpanded && vm.Log.Count > 0)
+                        Dispatcher.UIThread.Post(() => LogList.ScrollIntoView(vm.Log.Count - 1), DispatcherPriority.Background);
+                };
+            }
         };
+    }
+
+    private async void OnSettingsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm) return;
+        var dialog = new SettingsWindow { DataContext = new SettingsViewModel(vm) };
+        await dialog.ShowDialog(this);
     }
 
     // Auto-scroll the log to the newest entry.

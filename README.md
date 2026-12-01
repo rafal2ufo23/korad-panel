@@ -33,8 +33,11 @@ dotnet publish src/KoradPanel.App -c Release -r osx-arm64 --self-contained -p:Pu
 
 ## Funkcje
 
-* **Połączenie** – lista portów z opisem USB (VID:PID), prędkość i parametry łącza,
-  automatyczne wyszukiwanie zasilacza (`*IDN?`), wykrywanie podłączenia/odłączenia portu.
+* **Górny pasek** – stan połączenia (model, port), przyciski *Połącz/Rozłącz* i *Ustawienia*.
+* **Ustawienia** (zapisywane do pliku JSON):
+  * *Ogólne* – motyw jasny/ciemny, ścieżka pliku ustawień;
+  * *Komunikacja* – port (z opisem USB VID:PID, wpisywany ręcznie, automatyczne wyszukiwanie
+    zasilacza `*IDN?`), prędkość i parametry łącza, timeout i przerwa między komendami.
 * **Panel sterowania** – wyświetlacze V/A, moc, tryb CV/CC, nastawy (pole + suwak, Enter = ustaw),
   wyjście ON/OFF, OVP/OCP/BEEP, pamięci M1–M5 (przywołaj/zapisz). Zakres nastaw dobierany
   automatycznie z modelu (np. KA3005P → 31 V / 5,1 A).
@@ -47,7 +50,7 @@ dotnet publish src/KoradPanel.App -c Release -r osx-arm64 --self-contained -p:Pu
 python3 tools/korad_sim.py   # wypisuje ścieżkę pseudo-terminala, np. /dev/pts/3
 ```
 
-Ścieżkę wpisz w aplikacji: *Parametry zaawansowane → Port ręcznie → Dodaj*.
+Ścieżkę wpisz w aplikacji: *Ustawienia → Komunikacja → Port ręcznie → Dodaj*.
 Symuluje KA3005P z obciążeniem 10 Ω (przejście CV→CC przy ograniczeniu prądu).
 
 ## Uwagi o protokole

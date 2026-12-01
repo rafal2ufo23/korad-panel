@@ -17,6 +17,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _settingsService = settingsService;
         _settings = settingsService.Load();
         _logExpanded = _settings.LogExpanded;
+        Theme = _settings.Theme;
+        ThemeService.Apply(Theme);
         AddLog(LogKind.Info, $"KORAD Panel {Version} — ustawienia: {_settingsService.FilePath}");
         Connection = new ConnectionViewModel(_settings.Serial, AddLog);
         Connection.ConnectionChanged += (_, _) => SaveSettings();
@@ -27,6 +29,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public MainWindowViewModel() : this(new SettingsService()) { }
 
     public ConnectionViewModel Connection { get; }
+    public AppTheme Theme { get; set; }
+    public string SettingsFilePath => _settingsService.FilePath;
     public ControlPanelViewModel ControlPanel { get; }
 
     public ObservableCollection<LogEntry> Log { get; } = [];
@@ -51,8 +55,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void ClearLog() => Log.Clear();
 
-    private void SaveSettings()
+    public void SaveSettings()
     {
+        _settings.Theme = Theme;
         _settings.Serial = Connection.BuildSettings();
         _settings.PollIntervalMs = ControlPanel.PollIntervalMs;
         _settings.LogExpanded = LogExpanded;
