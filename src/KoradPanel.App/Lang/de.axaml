@@ -84,9 +84,9 @@
   <sys:String x:Key="Comm.Lines">Steuerleitungen</sys:String>
   <sys:String x:Key="Comm.Protocol">PROTOKOLL</sys:String>
   <sys:String x:Key="Comm.Timeout">Timeout [ms]</sys:String>
-  <sys:String x:Key="Comm.TimeoutTip">Maximale Wartezeit auf die Antwort des Netzgeräts</sys:String>
+  <sys:String x:Key="Comm.TimeoutTip" xml:space="preserve">Maximale Wartezeit auf die Antwort des Netzgeräts&#10;Bereich: 50–10000 ms</sys:String>
   <sys:String x:Key="Comm.Delay">Pause [ms]</sys:String>
-  <sys:String x:Key="Comm.DelayTip">Mindestabstand zwischen Befehlen (das KORAD-Protokoll hat kein Zeilenende-Zeichen)</sys:String>
+  <sys:String x:Key="Comm.DelayTip" xml:space="preserve">Mindestabstand zwischen Befehlen (das KORAD-Protokoll hat kein Zeilenende-Zeichen)&#10;Bereich: 0–2000 ms</sys:String>
   <sys:String x:Key="Set.Title">Einstellungen</sys:String>
   <sys:String x:Key="Set.Save">Speichern</sys:String>
   <sys:String x:Key="Set.Cancel">Abbrechen</sys:String>
@@ -105,8 +105,8 @@
   <sys:String x:Key="Panel.Current">STROM</sys:String>
   <sys:String x:Key="Panel.Setpoint">SOLLWERT</sys:String>
   <sys:String x:Key="Panel.Reading">ISTWERT</sys:String>
-  <sys:String x:Key="Panel.VoltageTip">Sollspannung [V] (Enter = setzen)</sys:String>
-  <sys:String x:Key="Panel.CurrentTip">Strombegrenzung [A] (Enter = setzen)</sys:String>
+  <sys:String x:Key="Panel.VoltageTip" xml:space="preserve">Sollspannung [V] (Enter = setzen)&#10;Bereich: {0}–{1} V</sys:String>
+  <sys:String x:Key="Panel.CurrentTip" xml:space="preserve">Strombegrenzung [A] (Enter = setzen)&#10;Bereich: {0}–{1} A</sys:String>
   <sys:String x:Key="Panel.Apply">Setzen</sys:String>
   <sys:String x:Key="Panel.Output">AUSGANG</sys:String>
   <sys:String x:Key="Panel.Power">LEISTUNG</sys:String>
@@ -128,6 +128,7 @@
   <sys:String x:Key="Chart.Title">DIAGRAMM</sys:String>
   <sys:String x:Key="Chart.Window">Zeitfenster</sys:String>
   <sys:String x:Key="Chart.Refresh">Aktualisierung [ms]</sys:String>
+  <sys:String x:Key="Chart.RefreshTip" xml:space="preserve">Abfrageintervall der Messwerte&#10;Bereich: 100–5000 ms</sys:String>
   <sys:String x:Key="Chart.AutoScale">Autoskalierung</sys:String>
   <sys:String x:Key="Chart.Export">CSV-Export</sys:String>
   <sys:String x:Key="Chart.ExportTitle">Messwerte exportieren</sys:String>

@@ -78,7 +78,7 @@
               <Slider.Resources><CornerRadius x:Key="ControlCornerRadius">0</CornerRadius></Slider.Resources>
             </Slider>
             <NumericUpDown Grid.Column="1" Value="{Binding VoltageSetpoint}" Minimum="0" Maximum="{Binding MaxVoltage}"
-                           Increment="0.1" FormatString="0.00" ToolTip.Tip="{DynamicResource Panel.VoltageTip}">
+                           Increment="0.1" FormatString="0.00" ToolTip.Tip="{Binding VoltageTip}">
               <NumericUpDown.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding ApplyVoltageCommand}" />
               </NumericUpDown.KeyBindings>
@@ -123,7 +123,7 @@
               <Slider.Resources><CornerRadius x:Key="ControlCornerRadius">0</CornerRadius></Slider.Resources>
             </Slider>
             <NumericUpDown Grid.Column="1" Value="{Binding CurrentSetpoint}" Minimum="0" Maximum="{Binding MaxCurrent}"
-                           Increment="0.01" FormatString="0.000" ToolTip.Tip="{DynamicResource Panel.CurrentTip}">
+                           Increment="0.01" FormatString="0.000" ToolTip.Tip="{Binding CurrentTip}">
               <NumericUpDown.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding ApplyCurrentCommand}" />
               </NumericUpDown.KeyBindings>
@@ -234,6 +234,7 @@
             <ComboBox ItemsSource="{Binding ChartWindows}" SelectedItem="{Binding SelectedChartWindow}" MinWidth="90" />
             <TextBlock Classes="muted" Text="{DynamicResource Chart.Refresh}" Margin="8,0,0,0" />
             <NumericUpDown Value="{Binding PollIntervalMs}" Minimum="100" Maximum="5000" Increment="50"
+                           ToolTip.Tip="{DynamicResource Chart.RefreshTip}"
                            FormatString="0" Width="120" />
             <CheckBox Content="{DynamicResource Chart.AutoScale}" IsChecked="{Binding ChartAutoScale}" Margin="8,0,0,0" />
             <Button Content="{DynamicResource Common.Clear}" Command="{Binding ClearChartCommand}" />

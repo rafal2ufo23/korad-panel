@@ -97,8 +97,9 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private Option<Handshake> _selectedHandshake;
     [ObservableProperty] private bool _dtrEnable;
     [ObservableProperty] private bool _rtsEnable;
-    [ObservableProperty] private int _readTimeoutMs;
-    [ObservableProperty] private int _commandDelayMs;
+    // nullable: the input field may be temporarily empty while typing
+    [ObservableProperty] private int? _readTimeoutMs;
+    [ObservableProperty] private int? _commandDelayMs;
 
     // ---------- state ----------
     [ObservableProperty]
@@ -128,6 +129,8 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         ? Transport.Settings.ToString()
         : SelectedPort is null ? "" : $"{SelectedPort.PortName} {BaudRate} bd";
 
+    private static readonly SerialConnectionSettings Defaults = new();
+
     public SerialConnectionSettings BuildSettings() => new()
     {
         PortName = SelectedPort?.PortName ?? _preferredPortName,
@@ -138,8 +141,8 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         Handshake = SelectedHandshake.Value,
         DtrEnable = DtrEnable,
         RtsEnable = RtsEnable,
-        ReadTimeoutMs = Math.Clamp(ReadTimeoutMs, 50, 10_000),
-        CommandDelayMs = Math.Clamp(CommandDelayMs, 0, 2_000),
+        ReadTimeoutMs = Math.Clamp(ReadTimeoutMs ?? Defaults.ReadTimeoutMs, 50, 10_000),
+        CommandDelayMs = Math.Clamp(CommandDelayMs ?? Defaults.CommandDelayMs, 0, 2_000),
     };
 
     partial void OnSelectedPortChanged(SerialPortInfo? value)

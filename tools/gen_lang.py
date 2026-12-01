@@ -92,9 +92,9 @@ T = {
  "Comm.Lines": ("Control lines", "Linie sterujące", "Steuerleitungen"),
  "Comm.Protocol": ("PROTOCOL", "PROTOKÓŁ", "PROTOKOLL"),
  "Comm.Timeout": ("Timeout [ms]", "Timeout [ms]", "Timeout [ms]"),
- "Comm.TimeoutTip": ("Maximum time to wait for the power supply to answer", "Maksymalny czas oczekiwania na odpowiedź zasilacza", "Maximale Wartezeit auf die Antwort des Netzgeräts"),
+ "Comm.TimeoutTip": ("Maximum time to wait for the power supply to answer\nRange: 50–10000 ms", "Maksymalny czas oczekiwania na odpowiedź zasilacza\nZakres: 50–10000 ms", "Maximale Wartezeit auf die Antwort des Netzgeräts\nBereich: 50–10000 ms"),
  "Comm.Delay": ("Delay [ms]", "Przerwa [ms]", "Pause [ms]"),
- "Comm.DelayTip": ("Minimum gap between commands (the KORAD protocol has no line terminator)", "Minimalny odstęp między komendami (protokół KORAD nie ma znaku końca linii)", "Mindestabstand zwischen Befehlen (das KORAD-Protokoll hat kein Zeilenende-Zeichen)"),
+ "Comm.DelayTip": ("Minimum gap between commands (the KORAD protocol has no line terminator)\nRange: 0–2000 ms", "Minimalny odstęp między komendami (protokół KORAD nie ma znaku końca linii)\nZakres: 0–2000 ms", "Mindestabstand zwischen Befehlen (das KORAD-Protokoll hat kein Zeilenende-Zeichen)\nBereich: 0–2000 ms"),
  # ---- settings window
  "Set.Title": ("Settings", "Ustawienia", "Einstellungen"),
  "Set.Save": ("Save", "Zapisz", "Speichern"),
@@ -115,8 +115,8 @@ T = {
  "Panel.Current": ("CURRENT", "PRĄD", "STROM"),
  "Panel.Setpoint": ("SETPOINT", "NASTAWA", "SOLLWERT"),
  "Panel.Reading": ("READING", "ODCZYT", "ISTWERT"),
- "Panel.VoltageTip": ("Voltage setpoint [V] (Enter = set)", "Zadane napięcie [V] (Enter = ustaw)", "Sollspannung [V] (Enter = setzen)"),
- "Panel.CurrentTip": ("Current limit [A] (Enter = set)", "Ograniczenie prądu [A] (Enter = ustaw)", "Strombegrenzung [A] (Enter = setzen)"),
+ "Panel.VoltageTip": ("Voltage setpoint [V] (Enter = set)\nRange: {0}–{1} V", "Zadane napięcie [V] (Enter = ustaw)\nZakres: {0}–{1} V", "Sollspannung [V] (Enter = setzen)\nBereich: {0}–{1} V"),
+ "Panel.CurrentTip": ("Current limit [A] (Enter = set)\nRange: {0}–{1} A", "Ograniczenie prądu [A] (Enter = ustaw)\nZakres: {0}–{1} A", "Strombegrenzung [A] (Enter = setzen)\nBereich: {0}–{1} A"),
  "Panel.Apply": ("Set", "Ustaw", "Setzen"),
  "Panel.Output": ("OUTPUT", "WYJŚCIE", "AUSGANG"),
  "Panel.Power": ("POWER", "MOC", "LEISTUNG"),
@@ -138,6 +138,7 @@ T = {
  "Chart.Title": ("CHART", "WYKRES", "DIAGRAMM"),
  "Chart.Window": ("Window", "Okno", "Zeitfenster"),
  "Chart.Refresh": ("Refresh [ms]", "Odświeżanie [ms]", "Aktualisierung [ms]"),
+ "Chart.RefreshTip": ("Measurement polling period\nRange: 100–5000 ms", "Okres odczytu pomiarów\nZakres: 100–5000 ms", "Abfrageintervall der Messwerte\nBereich: 100–5000 ms"),
  "Chart.AutoScale": ("Auto scale", "Autoskala", "Autoskalierung"),
  "Chart.Export": ("Export CSV", "Eksport CSV", "CSV-Export"),
  "Chart.ExportTitle": ("Export measurements", "Eksport pomiarów", "Messwerte exportieren"),
@@ -157,7 +158,9 @@ out.mkdir(parents=True, exist_ok=True)
 for i, code in enumerate(["en", "pl", "de"]):
     lines = [HEADER]
     for k, v in T.items():
-        lines.append(f'  <sys:String x:Key="{k}">{escape(v[i])}</sys:String>\n')
+        text = escape(v[i]).replace("\n", "&#10;")
+        space = ' xml:space="preserve"' if "\n" in v[i] else ""
+        lines.append(f'  <sys:String x:Key="{k}"{space}>{text}</sys:String>\n')
     lines.append("</ResourceDictionary>\n")
     (out / f"{code}.axaml").write_text("".join(lines), encoding="utf-8")
 print(f"{len(T)} keys x 3 languages -> {out}")

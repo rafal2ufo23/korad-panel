@@ -31,7 +31,12 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         _pollIntervalMs = Math.Clamp(pollIntervalMs, 100, 5000);
         _selectedChartWindow = ChartWindows.FirstOrDefault(o => o.Value == chartWindowSeconds) ?? ChartWindows[1];
         _connection.ConnectionChanged += OnConnectionChanged;
-        Loc.LanguageChanged += (_, _) => OnPropertyChanged(nameof(SampleCountText));
+        Loc.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(SampleCountText));
+            OnPropertyChanged(nameof(VoltageTip));
+            OnPropertyChanged(nameof(CurrentTip));
+        };
     }
 
     private KoradPowerSupply Psu => _connection.PowerSupply;
@@ -42,8 +47,17 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     private bool _isActive;
     [ObservableProperty] private bool _commOk = true;
     [ObservableProperty] private string _modelName = KoradModel.Default.Name;
-    [ObservableProperty] private double _maxVoltage = KoradModel.Default.MaxVoltage;
-    [ObservableProperty] private double _maxCurrent = KoradModel.Default.MaxCurrent;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VoltageTip))]
+    private double _maxVoltage = KoradModel.Default.MaxVoltage;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentTip))]
+    private double _maxCurrent = KoradModel.Default.MaxCurrent;
+
+    /// <summary>Input field tooltips with the allowed range (depends on the model).</summary>
+    public string VoltageTip => Loc.F("Panel.VoltageTip", Fmt(0, "0.00"), Fmt(MaxVoltage, "0.00"));
+    public string CurrentTip => Loc.F("Panel.CurrentTip", Fmt(0, "0.000"), Fmt(MaxCurrent, "0.000"));
 
     // ---------- readings ----------
     [ObservableProperty]
@@ -96,26 +110,26 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(VoltageSlider))]
-    private decimal _voltageSetpoint;
+    private decimal? _voltageSetpoint;   // nullable: the input field is temporarily empty while typing
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentSlider))]
-    private decimal _currentSetpoint;
+    private decimal? _currentSetpoint;
 
     public double VoltageSlider
     {
-        get => (double)VoltageSetpoint;
+        get => (double)(VoltageSetpoint ?? (decimal)(DeviceVoltageSetpoint ?? 0));
         set => VoltageSetpoint = Math.Round((decimal)value, 2);
     }
 
     public double CurrentSlider
     {
-        get => (double)CurrentSetpoint;
+        get => (double)(CurrentSetpoint ?? (decimal)(DeviceCurrentSetpoint ?? 0));
         set => CurrentSetpoint = Math.Round((decimal)value, 3);
     }
 
-    partial void OnVoltageSetpointChanged(decimal value) { if (!_suppressCommands) _voltageEditDirty = true; }
-    partial void OnCurrentSetpointChanged(decimal value) { if (!_suppressCommands) _currentEditDirty = true; }
+    partial void OnVoltageSetpointChanged(decimal? value) { if (!_suppressCommands) _voltageEditDirty = true; }
+    partial void OnCurrentSetpointChanged(decimal? value) { if (!_suppressCommands) _currentEditDirty = true; }
 
     // ---------- memories ----------
     // The protocol cannot report which memory was selected (e.g. with the M1–M5 keys on the front
@@ -212,7 +226,8 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     }
 
     // ---------- polling / charts ----------
-    [ObservableProperty] private int _pollIntervalMs;
+    [ObservableProperty] private int? _pollIntervalMs;   // nullable: empty input field
+    private int PollInterval => PollIntervalMs is { } ms ? Math.Clamp(ms, 100, 5000) : 300;
 
     public IReadOnlyList<Option<int>> ChartWindows { get; } =
     [
@@ -322,7 +337,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
                 }
             }
 
-            var wait = PollIntervalMs - (int)(DateTime.Now - started).TotalMilliseconds;
+            var wait = PollInterval - (int)(DateTime.Now - started).TotalMilliseconds;
             try { await Task.Delay(Math.Max(wait, 10), ct); }
             catch (OperationCanceledException) { break; }
         }
@@ -376,7 +391,8 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private Task ApplyVoltageAsync() => RunAsync(async () =>
     {
-        var v = Math.Clamp((double)VoltageSetpoint, 0, MaxVoltage);
+        if (VoltageSetpoint is not { } setpoint) return;   // empty field
+        var v = Math.Clamp((double)setpoint, 0, MaxVoltage);
         await Psu.SetVoltageAsync(v);
         _voltageEditDirty = false;
         await RefreshSetpointsAsync(force: false);
@@ -385,7 +401,8 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private Task ApplyCurrentAsync() => RunAsync(async () =>
     {
-        var a = Math.Clamp((double)CurrentSetpoint, 0, MaxCurrent);
+        if (CurrentSetpoint is not { } setpoint) return;   // empty field
+        var a = Math.Clamp((double)setpoint, 0, MaxCurrent);
         await Psu.SetCurrentAsync(a);
         _currentEditDirty = false;
         await RefreshSetpointsAsync(force: false);

@@ -84,9 +84,9 @@
   <sys:String x:Key="Comm.Lines">Linie sterujące</sys:String>
   <sys:String x:Key="Comm.Protocol">PROTOKÓŁ</sys:String>
   <sys:String x:Key="Comm.Timeout">Timeout [ms]</sys:String>
-  <sys:String x:Key="Comm.TimeoutTip">Maksymalny czas oczekiwania na odpowiedź zasilacza</sys:String>
+  <sys:String x:Key="Comm.TimeoutTip" xml:space="preserve">Maksymalny czas oczekiwania na odpowiedź zasilacza&#10;Zakres: 50–10000 ms</sys:String>
   <sys:String x:Key="Comm.Delay">Przerwa [ms]</sys:String>
-  <sys:String x:Key="Comm.DelayTip">Minimalny odstęp między komendami (protokół KORAD nie ma znaku końca linii)</sys:String>
+  <sys:String x:Key="Comm.DelayTip" xml:space="preserve">Minimalny odstęp między komendami (protokół KORAD nie ma znaku końca linii)&#10;Zakres: 0–2000 ms</sys:String>
   <sys:String x:Key="Set.Title">Ustawienia</sys:String>
   <sys:String x:Key="Set.Save">Zapisz</sys:String>
   <sys:String x:Key="Set.Cancel">Anuluj</sys:String>
@@ -105,8 +105,8 @@
   <sys:String x:Key="Panel.Current">PRĄD</sys:String>
   <sys:String x:Key="Panel.Setpoint">NASTAWA</sys:String>
   <sys:String x:Key="Panel.Reading">ODCZYT</sys:String>
-  <sys:String x:Key="Panel.VoltageTip">Zadane napięcie [V] (Enter = ustaw)</sys:String>
-  <sys:String x:Key="Panel.CurrentTip">Ograniczenie prądu [A] (Enter = ustaw)</sys:String>
+  <sys:String x:Key="Panel.VoltageTip" xml:space="preserve">Zadane napięcie [V] (Enter = ustaw)&#10;Zakres: {0}–{1} V</sys:String>
+  <sys:String x:Key="Panel.CurrentTip" xml:space="preserve">Ograniczenie prądu [A] (Enter = ustaw)&#10;Zakres: {0}–{1} A</sys:String>
   <sys:String x:Key="Panel.Apply">Ustaw</sys:String>
   <sys:String x:Key="Panel.Output">WYJŚCIE</sys:String>
   <sys:String x:Key="Panel.Power">MOC</sys:String>
@@ -128,6 +128,7 @@
   <sys:String x:Key="Chart.Title">WYKRES</sys:String>
   <sys:String x:Key="Chart.Window">Okno</sys:String>
   <sys:String x:Key="Chart.Refresh">Odświeżanie [ms]</sys:String>
+  <sys:String x:Key="Chart.RefreshTip" xml:space="preserve">Okres odczytu pomiarów&#10;Zakres: 100–5000 ms</sys:String>
   <sys:String x:Key="Chart.AutoScale">Autoskala</sys:String>
   <sys:String x:Key="Chart.Export">Eksport CSV</sys:String>
   <sys:String x:Key="Chart.ExportTitle">Eksport pomiarów</sys:String>

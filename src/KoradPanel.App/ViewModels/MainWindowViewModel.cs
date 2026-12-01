@@ -64,7 +64,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _settings.Theme = Theme;
         _settings.Language = Language;
         _settings.Serial = Connection.BuildSettings();
-        _settings.PollIntervalMs = ControlPanel.PollIntervalMs;
+        _settings.PollIntervalMs = ControlPanel.PollIntervalMs ?? _settings.PollIntervalMs;
         _settings.LogExpanded = LogExpanded;
         _settings.ChartWindowSeconds = ControlPanel.SelectedChartWindow.Value;
         _settingsService.Save(_settings);
