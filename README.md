@@ -1,29 +1,30 @@
 # KORAD Panel
 
-Wieloplatformowa (Windows / Linux / macOS) aplikacja do sterowania zasilaczami laboratoryjnymi
-KORAD serii KA/KD (KA3005P, KD3005P i klony: Tenma, Velleman, RND…) — zamiennik oryginalnego
-programu producenta.
+Cross-platform (Windows / Linux / macOS) application for controlling KORAD KA/KD series
+laboratory power supplies (KA3005P, KD3005P and rebrands: Tenma, Velleman, RND…) — a replacement
+for the manufacturer's original software.
 
-Technologia: **.NET 10 + Avalonia UI 12** (MVVM, CommunityToolkit.Mvvm) — odpowiednik WPF
-użytego w Syn3Updater, ale działający także poza Windows.
+Technology: **.NET 10 + Avalonia UI 12** (MVVM, CommunityToolkit.Mvvm) — the cross-platform
+counterpart of the WPF stack used by Syn3Updater.
 
-## Struktura
+## Structure
 
 ```
-src/KoradPanel.Core   – biblioteka: porty szeregowe, transport i protokół KORAD
-  Serial/             – lista portów (opisy USB VID:PID), ustawienia łącza, transport
-  Protocol/           – komendy (VSET/ISET/VOUT/IOUT/OUT/STATUS…), dekodowanie STATUS, wykrywanie
-src/KoradPanel.App    – aplikacja Avalonia (widoki, view-modele, zapis ustawień)
-docs/                 – specyfikacja protokołu (KA Series Remote Control Syntax V2.0)
+src/KoradPanel.Core   – library: serial ports, KORAD transport and protocol
+  Serial/             – port enumeration (USB VID:PID descriptions), line settings, transport
+  Protocol/           – commands (VSET/ISET/VOUT/IOUT/OUT/STATUS…), STATUS decoding, detection
+src/KoradPanel.App    – Avalonia application (views, view models, settings persistence)
+docs/                 – protocol specification (KA Series Remote Control Syntax V2.0)
+tools/                – power supply simulator, translation generator
 ```
 
-## Uruchomienie
+## Running
 
 ```bash
 dotnet run --project src/KoradPanel.App
 ```
 
-## Publikacja (samodzielny plik wykonywalny)
+## Publishing (self-contained executable)
 
 ```bash
 dotnet publish src/KoradPanel.App -c Release -r win-x64   --self-contained -p:PublishSingleFile=true
@@ -31,55 +32,57 @@ dotnet publish src/KoradPanel.App -c Release -r linux-x64 --self-contained -p:Pu
 dotnet publish src/KoradPanel.App -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true
 ```
 
-## Funkcje
+## Features
 
-* **Górny pasek** – stan połączenia (model, port), przyciski *Połącz/Rozłącz* i *Ustawienia*.
-* **Ustawienia** (zapisywane do pliku JSON):
-  * *Ogólne* – język (English – domyślny, Polski, Deutsch; z flagami), motyw jasny/ciemny,
-    ścieżka pliku ustawień;
-  * *Komunikacja* – port (z opisem USB VID:PID, wpisywany ręcznie, automatyczne wyszukiwanie
-    zasilacza `*IDN?`), prędkość i parametry łącza, timeout i przerwa między komendami.
-* **Panel sterowania** – wyświetlacze V/A, moc, tryb CV/CC, nastawy (pole + suwak, Enter = ustaw),
-  wyjście ON/OFF, OVP/OCP/BEEP, pamięci M1–M5 (przywołaj/zapisz). Zakres nastaw dobierany
-  automatycznie z modelu (np. KA3005P → 31 V / 5,1 A).
-* **Wykresy** napięcia i prądu (okno 30 s – 1 h), konfigurowalny okres odpytywania, eksport do CSV.
-* **Dziennik komunikacji** z podglądem ramek TX/RX (cykliczne odpytywanie domyślnie ukryte).
+* **Top bar** – connection state (model, port), *Connect/Disconnect* and *Settings* buttons.
+* **Settings** (stored in a JSON file):
+  * *General* – language (English – default, Polski, Deutsch; with flags), light/dark theme,
+    settings file location;
+  * *Communication* – port (with USB VID:PID description, manual entry, automatic power supply
+    detection via `*IDN?`), baud rate and line parameters, timeout and delay between commands.
+* **Control panel** – setpoint and reading displays for voltage and current, power, CV/CC mode,
+  setpoints (slider + input field, Enter = set), output ON/OFF, OVP/OCP/BEEP, memories M1–M5
+  (recall/save). The setpoint range is derived from the model (e.g. KA3005P → 31 V / 5.1 A).
+* **Chart** – voltage (left scale) and current (right scale) on one plot, constant-current (CC)
+  periods highlighted, time window 30 s – 1 h, configurable polling period, CSV export.
+* **Communication log** with TX/RX frame view (cyclic polling hidden by default).
+* Numbers always use a dot as the decimal separator, regardless of the OS regional settings.
 
-## Tłumaczenia
+## Translations
 
-Teksty interfejsu są w `src/KoradPanel.App/Lang/{en,pl,de}.axaml`. Pliki te są **generowane** –
-tłumaczenia edytuje się w jednej tabeli w `tools/gen_lang.py`, a potem:
+UI strings live in `src/KoradPanel.App/Lang/{en,pl,de}.axaml`. These files are **generated** –
+translations are edited in a single table in `tools/gen_lang.py`, then:
 
 ```bash
 python3 tools/gen_lang.py
 ```
 
-Nowy język: dodaj kolumnę w tabeli, kod w `Loc.Languages` (`Services/Loc.cs`) i flagę `Flag.<kod>`
-w `Styles/Flags.axaml`.
+New language: add a column to the table, the code to `Loc.Languages` (`Services/Loc.cs`) and a
+`Flag.<code>` flag to `Styles/Flags.axaml`.
 
-## Symulator (test bez zasilacza, Linux/macOS)
+## Simulator (testing without a power supply, Linux/macOS)
 
 ```bash
-python3 tools/korad_sim.py   # wypisuje ścieżkę pseudo-terminala, np. /dev/pts/3
+python3 tools/korad_sim.py   # prints the pseudo-terminal path, e.g. /dev/pts/3
 ```
 
-Ścieżkę wpisz w aplikacji: *Ustawienia → Komunikacja → Port ręcznie → Dodaj*.
-Symuluje KA3005P z obciążeniem 10 Ω (przejście CV→CC przy ograniczeniu prądu).
+Enter the path in the application: *Settings → Communication → Manual port → Add*.
+It simulates a KA3005P with a 10 Ω load (CV→CC transition when the current is limited).
 
-## Uwagi o protokole
+## Protocol notes
 
-* Łącze: 9600 bd, 8N1, bez kontroli przepływu (domyślne w aplikacji).
-* Komendy nie mają znaku końca linii — koniec odpowiedzi wykrywany jest ciszą na łączu,
-  a między komendami musi być przerwa (parametr „Przerwa [ms]”, domyślnie 50 ms).
-* `STATUS?` zwraca jeden bajt binarny (w dzienniku pokazywany także jako HEX).
+* Link: 9600 bd, 8N1, no flow control (application defaults).
+* Commands have no line terminator — the end of a reply is detected by silence on the line,
+  and there must be a gap between commands (the "Delay [ms]" parameter, 50 ms by default).
+* `STATUS?` returns a single binary byte (also shown as HEX in the log).
 
 ## Linux
 
-Dostęp do portu wymaga członkostwa w grupie `dialout`:
+Access to the serial port requires membership in the `dialout` group:
 
 ```bash
 sudo usermod -aG dialout $USER
 ```
 
-Ustawienia zapisywane są w `~/.config/KoradPanel/settings.json`
+Settings are stored in `~/.config/KoradPanel/settings.json`
 (Windows: `%APPDATA%\KoradPanel`, macOS: `~/Library/Application Support/KoradPanel`).
