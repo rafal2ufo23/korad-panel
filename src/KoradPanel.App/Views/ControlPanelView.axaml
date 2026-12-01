@@ -17,6 +17,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.out">
+      <Setter Property="VerticalAlignment" Value="Stretch" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="MinWidth" Value="72" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -118,67 +119,89 @@
       </Border>
     </Grid>
 
-    <!-- ===== Output / protections / memories ===== -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,0,0,12">
+    <!-- ===== Output / protections / memories =====
+         Same two-column grid as the voltage/current row, so OUTPUT is as wide as VOLTAGE. -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,0,0,12">
       <!-- Output -->
       <Border Grid.Column="0" Classes="card">
-        <StackPanel Spacing="10">
-          <DockPanel>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
-              <TextBlock Text="{Binding PowerText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <Border Classes="badge" Classes.cv="{Binding IsCv}" Classes.cc="{Binding IsCc}"
-                      ToolTip.Tip="{DynamicResource Panel.ModeTip}">
-                <TextBlock Text="{Binding ModeText}" />
-              </Border>
-            </StackPanel>
-            <TextBlock Classes="section" Text="{DynamicResource Panel.Output}" />
-          </DockPanel>
+        <StackPanel Spacing="12">
+          <!-- title with the output LED -->
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Border Classes="led" Classes.on="{Binding IsOutputOn}" Width="14" Height="14" Margin="0,0,4,0" />
-            <Button Classes="out success" Content="ON" Command="{Binding OutputOnCommand}" />
-            <Button Classes="out danger" Content="OFF" Command="{Binding OutputOffCommand}" />
+            <Border Classes="led" Classes.on="{Binding IsOutputOn}" Width="14" Height="14" />
+            <TextBlock Classes="section" Text="{DynamicResource Panel.Output}" />
           </StackPanel>
-        </StackPanel>
-      </Border>
+          <!-- same two columns as the voltage/current displays: controls | power display -->
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <!-- ON/OFF on the left, CV/CC on the right next to the power display -->
+            <Grid ColumnDefinitions="90,*,90" RowDefinitions="*,*" RowSpacing="8">
+              <Button Classes="out success wide" Content="ON" Command="{Binding OutputOnCommand}" />
+              <Button Grid.Row="1" Classes="out danger wide" Content="OFF" Command="{Binding OutputOffCommand}" />
+              <!-- Mode indicators: always visible, lit when the mode is active -->
+              <Border Grid.Column="2" Classes="mode" Classes.cv="{Binding IsCv}"
+                      ToolTip.Tip="{DynamicResource Panel.CvTip}">
+                <TextBlock Text="CV" />
+              </Border>
+              <Border Grid.Row="1" Grid.Column="2" Classes="mode" Classes.cc="{Binding IsCc}"
+                      ToolTip.Tip="{DynamicResource Panel.CcTip}">
+                <TextBlock Text="CC" />
+              </Border>
+            </Grid>
 
-      <!-- Protections -->
-      <Border Grid.Column="1" Classes="card">
-        <StackPanel Spacing="10">
-          <TextBlock Classes="section" Text="{DynamicResource Panel.Protection}" />
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <ToggleButton Classes="prot" Content="OVP" IsChecked="{Binding OvpOn}"
-                          ToolTip.Tip="{DynamicResource Panel.OvpTip}" />
-            <ToggleButton Classes="prot" Content="OCP" IsChecked="{Binding OcpOn}"
-                          ToolTip.Tip="{DynamicResource Panel.OcpTip}" />
-            <ToggleButton Classes="prot" Content="BEEP" IsChecked="{Binding BeepOn}" ToolTip.Tip="{DynamicResource Panel.BeepTip}" />
-          </StackPanel>
-        </StackPanel>
-      </Border>
-
-      <!-- Memories -->
-      <Border Grid.Column="2" Classes="card">
-        <StackPanel Spacing="10">
-          <TextBlock Classes="section" Text="{DynamicResource Panel.Memories}" />
-          <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
-            <TextBlock Classes="muted" Text="{DynamicResource Panel.Recall}" />
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-              <Button Classes="mem" Content="M1" Command="{Binding RecallCommand}" CommandParameter="1" />
-              <Button Classes="mem" Content="M2" Command="{Binding RecallCommand}" CommandParameter="2" />
-              <Button Classes="mem" Content="M3" Command="{Binding RecallCommand}" CommandParameter="3" />
-              <Button Classes="mem" Content="M4" Command="{Binding RecallCommand}" CommandParameter="4" />
-              <Button Classes="mem" Content="M5" Command="{Binding RecallCommand}" CommandParameter="5" />
-            </StackPanel>
-            <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource Panel.Store}" />
-            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="4">
-              <Button Classes="mem" Content="M1" Command="{Binding SaveMemoryCommand}" CommandParameter="1" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-              <Button Classes="mem" Content="M2" Command="{Binding SaveMemoryCommand}" CommandParameter="2" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-              <Button Classes="mem" Content="M3" Command="{Binding SaveMemoryCommand}" CommandParameter="3" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-              <Button Classes="mem" Content="M4" Command="{Binding SaveMemoryCommand}" CommandParameter="4" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-              <Button Classes="mem" Content="M5" Command="{Binding SaveMemoryCommand}" CommandParameter="5" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-            </StackPanel>
+            <Border Grid.Column="1" Classes="display">
+              <Grid RowDefinitions="Auto,*">
+                <TextBlock Classes="display-label" Text="{DynamicResource Panel.Power}" />
+                <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="digits" Text="{Binding PowerText}" />
+                    <TextBlock Classes="unit" Text="W" IsVisible="{Binding PowerUnitVisible}" />
+                  </StackPanel>
+                </Viewbox>
+              </Grid>
+            </Border>
           </Grid>
         </StackPanel>
       </Border>
+
+      <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <!-- Protections -->
+        <Border Grid.Column="0" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{DynamicResource Panel.Protection}" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ToggleButton Classes="prot" Content="OVP" IsChecked="{Binding OvpOn}"
+                            ToolTip.Tip="{DynamicResource Panel.OvpTip}" />
+              <ToggleButton Classes="prot" Content="OCP" IsChecked="{Binding OcpOn}"
+                            ToolTip.Tip="{DynamicResource Panel.OcpTip}" />
+              <ToggleButton Classes="prot" Content="BEEP" IsChecked="{Binding BeepOn}" ToolTip.Tip="{DynamicResource Panel.BeepTip}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Memories -->
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="section" Text="{DynamicResource Panel.Memories}" />
+            <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+              <TextBlock Classes="muted" Text="{DynamicResource Panel.Recall}" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                <Button Classes="mem" Content="M1" Command="{Binding RecallCommand}" CommandParameter="1" />
+                <Button Classes="mem" Content="M2" Command="{Binding RecallCommand}" CommandParameter="2" />
+                <Button Classes="mem" Content="M3" Command="{Binding RecallCommand}" CommandParameter="3" />
+                <Button Classes="mem" Content="M4" Command="{Binding RecallCommand}" CommandParameter="4" />
+                <Button Classes="mem" Content="M5" Command="{Binding RecallCommand}" CommandParameter="5" />
+              </StackPanel>
+              <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource Panel.Store}" />
+              <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                <Button Classes="mem" Content="M1" Command="{Binding SaveMemoryCommand}" CommandParameter="1" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Content="M2" Command="{Binding SaveMemoryCommand}" CommandParameter="2" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Content="M3" Command="{Binding SaveMemoryCommand}" CommandParameter="3" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Content="M4" Command="{Binding SaveMemoryCommand}" CommandParameter="4" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Content="M5" Command="{Binding SaveMemoryCommand}" CommandParameter="5" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Grid>
     </Grid>
 
     <!-- ===== Chart ===== -->

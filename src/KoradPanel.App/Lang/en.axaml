@@ -108,8 +108,10 @@
   <sys:String x:Key="Panel.VoltageTip">Voltage setpoint [V] (Enter = set)</sys:String>
   <sys:String x:Key="Panel.CurrentTip">Current limit [A] (Enter = set)</sys:String>
   <sys:String x:Key="Panel.Apply">Set</sys:String>
-  <sys:String x:Key="Panel.ModeTip">CV – constant voltage, CC – current limiting</sys:String>
   <sys:String x:Key="Panel.Output">OUTPUT</sys:String>
+  <sys:String x:Key="Panel.Power">POWER</sys:String>
+  <sys:String x:Key="Panel.CvTip">CV – constant voltage (lit when active)</sys:String>
+  <sys:String x:Key="Panel.CcTip">CC – constant current / current limiting (lit when active)</sys:String>
   <sys:String x:Key="Panel.Protection">PROTECTION</sys:String>
   <sys:String x:Key="Panel.OvpTip">Over-voltage protection (the state is not read back from the supply)</sys:String>
   <sys:String x:Key="Panel.OcpTip">Over-current protection (the state is not read back from the supply)</sys:String>

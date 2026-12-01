@@ -108,8 +108,10 @@
   <sys:String x:Key="Panel.VoltageTip">Zadane napięcie [V] (Enter = ustaw)</sys:String>
   <sys:String x:Key="Panel.CurrentTip">Ograniczenie prądu [A] (Enter = ustaw)</sys:String>
   <sys:String x:Key="Panel.Apply">Ustaw</sys:String>
-  <sys:String x:Key="Panel.ModeTip">CV – stabilizacja napięcia, CC – ograniczenie prądu</sys:String>
   <sys:String x:Key="Panel.Output">WYJŚCIE</sys:String>
+  <sys:String x:Key="Panel.Power">MOC</sys:String>
+  <sys:String x:Key="Panel.CvTip">CV – stabilizacja napięcia (świeci, gdy aktywna)</sys:String>
+  <sys:String x:Key="Panel.CcTip">CC – stabilizacja prądu / ograniczenie (świeci, gdy aktywna)</sys:String>
   <sys:String x:Key="Panel.Protection">ZABEZPIECZENIA</sys:String>
   <sys:String x:Key="Panel.OvpTip">Zabezpieczenie nadnapięciowe (stan nie jest odczytywany z zasilacza)</sys:String>
   <sys:String x:Key="Panel.OcpTip">Zabezpieczenie nadprądowe (stan nie jest odczytywany z zasilacza)</sys:String>

@@ -108,8 +108,10 @@
   <sys:String x:Key="Panel.VoltageTip">Sollspannung [V] (Enter = setzen)</sys:String>
   <sys:String x:Key="Panel.CurrentTip">Strombegrenzung [A] (Enter = setzen)</sys:String>
   <sys:String x:Key="Panel.Apply">Setzen</sys:String>
-  <sys:String x:Key="Panel.ModeTip">CV – Konstantspannung, CC – Strombegrenzung</sys:String>
   <sys:String x:Key="Panel.Output">AUSGANG</sys:String>
+  <sys:String x:Key="Panel.Power">LEISTUNG</sys:String>
+  <sys:String x:Key="Panel.CvTip">CV – Konstantspannung (leuchtet, wenn aktiv)</sys:String>
+  <sys:String x:Key="Panel.CcTip">CC – Konstantstrom / Strombegrenzung (leuchtet, wenn aktiv)</sys:String>
   <sys:String x:Key="Panel.Protection">SCHUTZ</sys:String>
   <sys:String x:Key="Panel.OvpTip">Überspannungsschutz (Zustand wird nicht vom Netzgerät zurückgelesen)</sys:String>
   <sys:String x:Key="Panel.OcpTip">Überstromschutz (Zustand wird nicht vom Netzgerät zurückgelesen)</sys:String>

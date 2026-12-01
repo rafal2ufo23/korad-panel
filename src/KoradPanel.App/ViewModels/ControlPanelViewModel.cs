@@ -61,13 +61,15 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
 
     public string VoltageText => IsActive ? Fmt(MeasuredVoltage, VoltageFormat) : VoltagePlaceholder;
     public string CurrentText => IsActive ? Fmt(MeasuredCurrent, CurrentFormat) : CurrentPlaceholder;
-    public string PowerText => IsActive ? Fmt(MeasuredVoltage * MeasuredCurrent, "0.00") + " W" : "— W";
+    /// <summary>Power display: placeholder when disconnected, "OFF" when the output is off.</summary>
+    public string PowerText => !IsActive ? VoltagePlaceholder : !IsOutputOn ? "OFF" : Fmt(MeasuredVoltage * MeasuredCurrent, "0.00");
+    public bool PowerUnitVisible => !IsActive || IsOutputOn;
     public bool IsCv => Status is { } s && s.Channel1Mode == RegulationMode.ConstantVoltage && IsOutputOn;
     public bool IsCc => Status is { } s && s.Channel1Mode == RegulationMode.ConstantCurrent && IsOutputOn;
     public string ModeText => !IsActive || Status is null ? "—" : !IsOutputOn ? "OFF" : IsCv ? "CV" : "CC";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ModeText), nameof(IsCv), nameof(IsCc))]
+    [NotifyPropertyChangedFor(nameof(ModeText), nameof(IsCv), nameof(IsCc), nameof(PowerText), nameof(PowerUnitVisible))]
     private bool _isOutputOn;
 
     [ObservableProperty] private bool _isLocked;
@@ -157,6 +159,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(VoltageText));
         OnPropertyChanged(nameof(CurrentText));
         OnPropertyChanged(nameof(PowerText));
+        OnPropertyChanged(nameof(PowerUnitVisible));
         OnPropertyChanged(nameof(VoltageSetpointText));
         OnPropertyChanged(nameof(CurrentSetpointText));
         OnPropertyChanged(nameof(ModeText));

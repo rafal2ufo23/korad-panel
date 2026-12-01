@@ -126,6 +126,38 @@
     <Setter Property="Background" Value="#C62828" />
   </Style>
 
+  <!-- CV / CC mode indicators: always visible, dim when inactive, lit when active -->
+  <Style Selector="Border.mode">
+    <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="MinWidth" Value="52" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource DisplayBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.mode TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource DisplayLabelBrush}" />
+    <Setter Property="Opacity" Value="0.6" />
+  </Style>
+  <Style Selector="Border.mode.cv">
+    <Setter Property="Background" Value="#2E7D32" />
+    <Setter Property="BorderBrush" Value="#2E7D32" />
+  </Style>
+  <Style Selector="Border.mode.cc">
+    <Setter Property="Background" Value="#C62828" />
+    <Setter Property="BorderBrush" Value="#C62828" />
+  </Style>
+  <Style Selector="Border.mode.cv TextBlock, Border.mode.cc TextBlock">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
   <!-- 7-segment-like readouts -->
   <Style Selector="Border.display">
     <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
