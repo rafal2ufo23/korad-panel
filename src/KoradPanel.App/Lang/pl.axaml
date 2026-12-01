@@ -134,8 +134,9 @@
   <sys:String x:Key="Chart.AutoScale">Autoskala</sys:String>
   <sys:String x:Key="Chart.Export">Eksport CSV</sys:String>
   <sys:String x:Key="Chart.ExportTitle">Eksport pomiarów</sys:String>
-  <sys:String x:Key="Chart.LegendV">Napięcie [V] — skala lewa</sys:String>
-  <sys:String x:Key="Chart.LegendA">Prąd [A] — skala prawa</sys:String>
+  <sys:String x:Key="Chart.LegendV">Napięcie [V]</sys:String>
+  <sys:String x:Key="Chart.LegendA">Prąd [A]</sys:String>
+  <sys:String x:Key="Chart.LegendToggleTip">Kliknij, aby pokazać lub ukryć ten wykres</sys:String>
   <sys:String x:Key="Chart.LegendCC">Tryb CC</sys:String>
   <sys:String x:Key="Chart.Samples">{0} próbek</sys:String>
 </ResourceDictionary>

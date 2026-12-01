@@ -38,6 +38,16 @@ public sealed class TrendChart : Control
     public static readonly StyledProperty<IBrush> CcBrushProperty =
         AvaloniaProperty.Register<TrendChart, IBrush>(nameof(CcBrush), new SolidColorBrush(Color.Parse("#55C62828")));
 
+    /// <summary>Visibility of the voltage / current trace (toggled from the legend).</summary>
+    public static readonly StyledProperty<bool> ShowVoltageProperty =
+        AvaloniaProperty.Register<TrendChart, bool>(nameof(ShowVoltage), true);
+
+    public static readonly StyledProperty<bool> ShowCurrentProperty =
+        AvaloniaProperty.Register<TrendChart, bool>(nameof(ShowCurrent), true);
+
+    public bool ShowVoltage { get => GetValue(ShowVoltageProperty); set => SetValue(ShowVoltageProperty, value); }
+    public bool ShowCurrent { get => GetValue(ShowCurrentProperty); set => SetValue(ShowCurrentProperty, value); }
+
     // Theme colours (set per theme in Styles/AppStyles.axaml).
     public static readonly StyledProperty<IBrush> ChartBackgroundProperty =
         AvaloniaProperty.Register<TrendChart, IBrush>(nameof(ChartBackground), new SolidColorBrush(Color.Parse("#1D1E21")));
@@ -55,7 +65,8 @@ public sealed class TrendChart : Control
     {
         AffectsRender<TrendChart>(SamplesProperty, TimeWindowSecondsProperty, MaxVoltageProperty, MaxCurrentProperty,
             AutoScaleProperty, VoltageBrushProperty, CurrentBrushProperty, CcBrushProperty,
-            ChartBackgroundProperty, GridBrushProperty, FrameBrushProperty, LabelBrushProperty);
+            ChartBackgroundProperty, GridBrushProperty, FrameBrushProperty, LabelBrushProperty,
+            ShowVoltageProperty, ShowCurrentProperty);
     }
 
     public MeasurementBuffer? Samples { get => GetValue(SamplesProperty); set => SetValue(SamplesProperty, value); }
@@ -143,13 +154,17 @@ public sealed class TrendChart : Control
         // ----- grid + labels -----
         var divisions = Math.Clamp(Math.Floor(plot.Height / LabelSpacingPx), 2, 8);
 
-        // Voltage: horizontal grid lines + labels on the left.
+        // Horizontal grid lines follow the voltage scale; when only current is shown, its scale.
+        var gridFromVoltage = ShowVoltage || !ShowCurrent;
+
+        // Voltage: labels on the left (only while the voltage trace is visible).
         var vStep = NiceCeiling(vMax / divisions);
         for (var v = 0.0; v <= vMax + vStep * 1e-6; v += vStep)
         {
             var y = YV(v);
-            ctx.DrawLine(GridPen, new Point(plot.Left, y), new Point(plot.Right, y));
-            DrawText(ctx, v.ToString("0.#", CultureInfo.CurrentCulture), VoltageBrush, new Point(plot.Left - 5, y), TextAnchor.Right);
+            if (gridFromVoltage) ctx.DrawLine(GridPen, new Point(plot.Left, y), new Point(plot.Right, y));
+            if (ShowVoltage)
+                DrawText(ctx, v.ToString("0.#", CultureInfo.CurrentCulture), VoltageBrush, new Point(plot.Left - 5, y), TextAnchor.Right);
         }
 
         // Current: own nice steps, labels + tick marks on the right.
@@ -158,6 +173,8 @@ public sealed class TrendChart : Control
         for (var i = 0.0; i <= iMax + iStep * 1e-6; i += iStep)
         {
             var y = YI(i);
+            if (!gridFromVoltage) ctx.DrawLine(GridPen, new Point(plot.Left, y), new Point(plot.Right, y));
+            if (!ShowCurrent) continue;
             ctx.DrawLine(tickPen, new Point(plot.Right, y), new Point(plot.Right + 4, y));
             DrawText(ctx, i.ToString("0.0#", CultureInfo.CurrentCulture), CurrentBrush, new Point(plot.Right + 7, y), TextAnchor.Left);
         }
@@ -179,8 +196,8 @@ public sealed class TrendChart : Control
         // ----- traces -----
         using (ctx.PushClip(plot))
         {
-            ctx.DrawGeometry(null, new Pen(CurrentBrush, 1.5), BuildLine(items, first, X, s => YI(s.Current)));
-            ctx.DrawGeometry(null, new Pen(VoltageBrush, 1.5), BuildLine(items, first, X, s => YV(s.Voltage)));
+            if (ShowCurrent) ctx.DrawGeometry(null, new Pen(CurrentBrush, 1.5), BuildLine(items, first, X, s => YI(s.Current)));
+            if (ShowVoltage) ctx.DrawGeometry(null, new Pen(VoltageBrush, 1.5), BuildLine(items, first, X, s => YV(s.Voltage)));
         }
     }
 

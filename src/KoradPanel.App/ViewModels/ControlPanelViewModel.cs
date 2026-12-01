@@ -245,6 +245,10 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty] private bool _chartAutoScale;
 
+    /// <summary>Trace visibility, toggled by clicking the chart legend.</summary>
+    [ObservableProperty] private bool _showVoltageTrace = true;
+    [ObservableProperty] private bool _showCurrentTrace = true;
+
     /// <summary>Measurement history (chart + CSV export).</summary>
     public MeasurementBuffer Samples { get; } = new();
 
@@ -482,6 +486,9 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         }
         if (SaveFileDialog is null) return;
 
+        // Snapshot at the moment of the click: samples arriving while the save dialog is open
+        // are not exported.
+        var snapshot = Samples.Items.ToList();
         var name = $"korad_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
         await using var stream = await SaveFileDialog(name);
         if (stream is null) return;
@@ -489,7 +496,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         var inv = CultureInfo.InvariantCulture;
         await using var w = new StreamWriter(stream, new UTF8Encoding(false));
         await w.WriteLineAsync("time,voltage_V,current_A,power_W,mode,output");
-        foreach (var s in Samples.Items.ToList())
+        foreach (var s in snapshot)
         {
             await w.WriteLineAsync(string.Join(',',
                 s.Time.ToString("yyyy-MM-dd HH:mm:ss.fff", inv),
@@ -499,7 +506,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
                 s.Mode == RegulationMode.ConstantVoltage ? "CV" : "CC",
                 s.OutputOn ? "1" : "0"));
         }
-        _log(LogKind.Info, Loc.F("Log.Exported", Samples.Count, name));
+        _log(LogKind.Info, Loc.F("Log.Exported", snapshot.Count, name));
     }
 
     private async Task RunAsync(Func<Task> action, string errorPrefix)

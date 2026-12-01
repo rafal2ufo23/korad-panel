@@ -279,6 +279,26 @@
     <Setter Property="BorderBrush" Value="{DynamicResource SliderTrackFillDisabled}" />
   </Style>
 
+  <!-- ===== Chart legend toggles: flat, dimmed when the trace is hidden ===== -->
+  <Style Selector="ToggleButton.legend">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.legend /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="ToggleButton.legend:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DisplayBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.legend:unchecked">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
   <!-- Chart: background like the V/A displays, other colours per theme (App.axaml) -->
   <Style Selector="c|TrendChart">
     <Setter Property="ChartBackground" Value="{DynamicResource DisplayBrush}" />

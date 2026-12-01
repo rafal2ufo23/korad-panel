@@ -134,8 +134,9 @@
   <sys:String x:Key="Chart.AutoScale">Autoskalierung</sys:String>
   <sys:String x:Key="Chart.Export">CSV-Export</sys:String>
   <sys:String x:Key="Chart.ExportTitle">Messwerte exportieren</sys:String>
-  <sys:String x:Key="Chart.LegendV">Spannung [V] — linke Skala</sys:String>
-  <sys:String x:Key="Chart.LegendA">Strom [A] — rechte Skala</sys:String>
+  <sys:String x:Key="Chart.LegendV">Spannung [V]</sys:String>
+  <sys:String x:Key="Chart.LegendA">Strom [A]</sys:String>
+  <sys:String x:Key="Chart.LegendToggleTip">Klicken, um diese Kurve ein- oder auszublenden</sys:String>
   <sys:String x:Key="Chart.LegendCC">CC-Modus</sys:String>
   <sys:String x:Key="Chart.Samples">{0} Messwerte</sys:String>
 </ResourceDictionary>

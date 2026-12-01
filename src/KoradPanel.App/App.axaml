@@ -89,8 +89,8 @@
           <SolidColorBrush x:Key="ChartGridBrush" Color="#D5D9DF" />
           <SolidColorBrush x:Key="ChartFrameBrush" Color="#AEB4BD" />
           <SolidColorBrush x:Key="ChartLabelBrush" Color="#5B6270" />
-          <SolidColorBrush x:Key="ChartVoltageBrush" Color="#D08A00" />
-          <SolidColorBrush x:Key="ChartCurrentBrush" Color="#1C6FD1" />
+          <SolidColorBrush x:Key="ChartVoltageBrush" Color="#1C6FD1" />
+          <SolidColorBrush x:Key="ChartCurrentBrush" Color="#2B8A3E" />
           <SolidColorBrush x:Key="ChartCcBrush" Color="#33D32020" />
           <SolidColorBrush x:Key="ChartCcLegendBrush" Color="#66D32020" />
           <!-- Slider track (unfilled part) -->
@@ -172,8 +172,8 @@
           <SolidColorBrush x:Key="ChartGridBrush" Color="#80606060" />
           <SolidColorBrush x:Key="ChartFrameBrush" Color="#808080" />
           <SolidColorBrush x:Key="ChartLabelBrush" Color="#B0B8B0" />
-          <SolidColorBrush x:Key="ChartVoltageBrush" Color="#FFD43B" />
-          <SolidColorBrush x:Key="ChartCurrentBrush" Color="#4DABF7" />
+          <SolidColorBrush x:Key="ChartVoltageBrush" Color="#4DABF7" />
+          <SolidColorBrush x:Key="ChartCurrentBrush" Color="#51CF66" />
           <SolidColorBrush x:Key="ChartCcBrush" Color="#55C62828" />
           <SolidColorBrush x:Key="ChartCcLegendBrush" Color="#99C62828" />
           <!-- Slider track (unfilled part) -->

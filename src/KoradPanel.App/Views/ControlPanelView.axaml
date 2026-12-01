@@ -240,16 +240,21 @@
         <!-- Legend -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
           <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding SampleCountText}" />
-          <StackPanel Orientation="Horizontal" Spacing="18">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <Rectangle Width="16" Height="3" Fill="{DynamicResource ChartVoltageBrush}" VerticalAlignment="Center" />
-              <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendV}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <Rectangle Width="16" Height="3" Fill="{DynamicResource ChartCurrentBrush}" VerticalAlignment="Center" />
-              <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendA}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <!-- voltage / current legend items toggle their trace -->
+            <ToggleButton Classes="legend" IsChecked="{Binding ShowVoltageTrace}" ToolTip.Tip="{DynamicResource Chart.LegendToggleTip}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Rectangle Width="16" Height="3" Fill="{DynamicResource ChartVoltageBrush}" VerticalAlignment="Center" />
+                <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendV}" />
+              </StackPanel>
+            </ToggleButton>
+            <ToggleButton Classes="legend" IsChecked="{Binding ShowCurrentTrace}" ToolTip.Tip="{DynamicResource Chart.LegendToggleTip}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Rectangle Width="16" Height="3" Fill="{DynamicResource ChartCurrentBrush}" VerticalAlignment="Center" />
+                <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendA}" />
+              </StackPanel>
+            </ToggleButton>
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0">
               <Rectangle Width="12" Height="12" Fill="{DynamicResource ChartCcLegendBrush}" VerticalAlignment="Center" />
               <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendCC}" />
             </StackPanel>
@@ -258,7 +263,8 @@
 
         <c:TrendChart MinHeight="80" Samples="{Binding Samples}"
                       MaxVoltage="{Binding MaxVoltage}" MaxCurrent="{Binding MaxCurrent}"
-                      AutoScale="{Binding ChartAutoScale}" TimeWindowSeconds="{Binding ChartWindowSeconds}" />
+                      AutoScale="{Binding ChartAutoScale}" TimeWindowSeconds="{Binding ChartWindowSeconds}"
+                      ShowVoltage="{Binding ShowVoltageTrace}" ShowCurrent="{Binding ShowCurrentTrace}" />
       </DockPanel>
     </Border>
   </DockPanel>

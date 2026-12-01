@@ -144,8 +144,9 @@ T = {
  "Chart.AutoScale": ("Auto scale", "Autoskala", "Autoskalierung"),
  "Chart.Export": ("Export CSV", "Eksport CSV", "CSV-Export"),
  "Chart.ExportTitle": ("Export measurements", "Eksport pomiarów", "Messwerte exportieren"),
- "Chart.LegendV": ("Voltage [V] — left scale", "Napięcie [V] — skala lewa", "Spannung [V] — linke Skala"),
- "Chart.LegendA": ("Current [A] — right scale", "Prąd [A] — skala prawa", "Strom [A] — rechte Skala"),
+ "Chart.LegendV": ("Voltage [V]", "Napięcie [V]", "Spannung [V]"),
+ "Chart.LegendA": ("Current [A]", "Prąd [A]", "Strom [A]"),
+ "Chart.LegendToggleTip": ("Click to show or hide this trace", "Kliknij, aby pokazać lub ukryć ten wykres", "Klicken, um diese Kurve ein- oder auszublenden"),
  "Chart.LegendCC": ("CC mode", "Tryb CC", "CC-Modus"),
  "Chart.Samples": ("{0} samples", "{0} próbek", "{0} Messwerte"),
 }
