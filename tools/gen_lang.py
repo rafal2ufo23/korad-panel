@@ -107,7 +107,7 @@ T = {
  "Set.LanguageNote": ("The change is visible immediately; messages already in the log keep their language.", "Zmiana jest widoczna od razu; wpisy już zapisane w dzienniku zachowują swój język.", "Die Änderung ist sofort sichtbar; bereits protokollierte Meldungen behalten ihre Sprache."),
  "Set.Theme": ("Theme", "Motyw", "Design"),
  "Set.SettingsFile": ("SETTINGS FILE", "PLIK USTAWIEŃ", "EINSTELLUNGSDATEI"),
- "Set.SettingsFileNote": ("Settings are written when you click “Save” and when the program closes (chart options, log state).", "Ustawienia są zapisywane po kliknięciu „Zapisz” oraz przy zamykaniu programu (nastawy wykresu, stan dziennika).", "Die Einstellungen werden beim Klick auf „Speichern“ und beim Beenden des Programms gespeichert (Diagrammoptionen, Protokollstatus)."),
+ "Set.SettingsFileNote": ("Settings are written when you click “Save” and when the program closes.", "Ustawienia są zapisywane po kliknięciu „Zapisz” oraz przy zamykaniu programu.", "Die Einstellungen werden beim Klick auf „Speichern“ und beim Beenden des Programms gespeichert."),
  "Theme.Light": ("Light", "Jasny", "Hell"),
  "Theme.Dark": ("Dark", "Ciemny", "Dunkel"),
  # ---- control panel

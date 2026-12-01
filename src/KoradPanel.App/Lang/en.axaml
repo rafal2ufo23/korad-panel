@@ -98,7 +98,7 @@
   <sys:String x:Key="Set.LanguageNote">The change is visible immediately; messages already in the log keep their language.</sys:String>
   <sys:String x:Key="Set.Theme">Theme</sys:String>
   <sys:String x:Key="Set.SettingsFile">SETTINGS FILE</sys:String>
-  <sys:String x:Key="Set.SettingsFileNote">Settings are written when you click “Save” and when the program closes (chart options, log state).</sys:String>
+  <sys:String x:Key="Set.SettingsFileNote">Settings are written when you click “Save” and when the program closes.</sys:String>
   <sys:String x:Key="Theme.Light">Light</sys:String>
   <sys:String x:Key="Theme.Dark">Dark</sys:String>
   <sys:String x:Key="Panel.Voltage">VOLTAGE</sys:String>

@@ -98,7 +98,7 @@
   <sys:String x:Key="Set.LanguageNote">Die Änderung ist sofort sichtbar; bereits protokollierte Meldungen behalten ihre Sprache.</sys:String>
   <sys:String x:Key="Set.Theme">Design</sys:String>
   <sys:String x:Key="Set.SettingsFile">EINSTELLUNGSDATEI</sys:String>
-  <sys:String x:Key="Set.SettingsFileNote">Die Einstellungen werden beim Klick auf „Speichern“ und beim Beenden des Programms gespeichert (Diagrammoptionen, Protokollstatus).</sys:String>
+  <sys:String x:Key="Set.SettingsFileNote">Die Einstellungen werden beim Klick auf „Speichern“ und beim Beenden des Programms gespeichert.</sys:String>
   <sys:String x:Key="Theme.Light">Hell</sys:String>
   <sys:String x:Key="Theme.Dark">Dunkel</sys:String>
   <sys:String x:Key="Panel.Voltage">SPANNUNG</sys:String>

@@ -98,7 +98,7 @@
   <sys:String x:Key="Set.LanguageNote">Zmiana jest widoczna od razu; wpisy już zapisane w dzienniku zachowują swój język.</sys:String>
   <sys:String x:Key="Set.Theme">Motyw</sys:String>
   <sys:String x:Key="Set.SettingsFile">PLIK USTAWIEŃ</sys:String>
-  <sys:String x:Key="Set.SettingsFileNote">Ustawienia są zapisywane po kliknięciu „Zapisz” oraz przy zamykaniu programu (nastawy wykresu, stan dziennika).</sys:String>
+  <sys:String x:Key="Set.SettingsFileNote">Ustawienia są zapisywane po kliknięciu „Zapisz” oraz przy zamykaniu programu.</sys:String>
   <sys:String x:Key="Theme.Light">Jasny</sys:String>
   <sys:String x:Key="Theme.Dark">Ciemny</sys:String>
   <sys:String x:Key="Panel.Voltage">NAPIĘCIE</sys:String>
