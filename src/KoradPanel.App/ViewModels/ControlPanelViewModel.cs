@@ -52,9 +52,16 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(ModeText), nameof(IsCv), nameof(IsCc))]
     private KoradStatus? _status;
 
-    public string VoltageText => IsActive ? MeasuredVoltage.ToString("00.00", CultureInfo.InvariantCulture) : "--.--";
-    public string CurrentText => IsActive ? MeasuredCurrent.ToString("0.000", CultureInfo.InvariantCulture) : "-.---";
-    public string PowerText => IsActive ? (MeasuredVoltage * MeasuredCurrent).ToString("0.00", CultureInfo.InvariantCulture) + " W" : "— W";
+    // Displays use the same culture (decimal separator) as the NumericUpDown input fields.
+    private const string VoltageFormat = "00.00", CurrentFormat = "0.000";
+    private static string Sep => CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+    private static string Fmt(double value, string format) => value.ToString(format, CultureInfo.CurrentCulture);
+    private static string VoltagePlaceholder => $"--{Sep}--";
+    private static string CurrentPlaceholder => $"-{Sep}---";
+
+    public string VoltageText => IsActive ? Fmt(MeasuredVoltage, VoltageFormat) : VoltagePlaceholder;
+    public string CurrentText => IsActive ? Fmt(MeasuredCurrent, CurrentFormat) : CurrentPlaceholder;
+    public string PowerText => IsActive ? Fmt(MeasuredVoltage * MeasuredCurrent, "0.00") + " W" : "— W";
     public bool IsCv => Status is { } s && s.Channel1Mode == RegulationMode.ConstantVoltage && IsOutputOn;
     public bool IsCc => Status is { } s && s.Channel1Mode == RegulationMode.ConstantCurrent && IsOutputOn;
     public string ModeText => !IsActive || Status is null ? "—" : !IsOutputOn ? "OFF" : IsCv ? "CV" : "CC";
@@ -75,8 +82,8 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     private double? _deviceCurrentSetpoint;
 
     /// <summary>Setpoint stored in the supply (VSET?/ISET?), formatted like the readout display.</summary>
-    public string VoltageSetpointText => IsActive && DeviceVoltageSetpoint is { } v ? v.ToString("00.00", CultureInfo.InvariantCulture) : "--.--";
-    public string CurrentSetpointText => IsActive && DeviceCurrentSetpoint is { } a ? a.ToString("0.000", CultureInfo.InvariantCulture) : "-.---";
+    public string VoltageSetpointText => IsActive && DeviceVoltageSetpoint is { } v ? Fmt(v, VoltageFormat) : VoltagePlaceholder;
+    public string CurrentSetpointText => IsActive && DeviceCurrentSetpoint is { } a ? Fmt(a, CurrentFormat) : CurrentPlaceholder;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(VoltageSlider))]

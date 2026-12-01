@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:KoradPanel.App.Controls">
   <!-- ===== Surfaces ===== -->
   <Style Selector="Window">
     <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
@@ -128,9 +129,9 @@
   <!-- 7-segment-like readouts -->
   <Style Selector="Border.display">
     <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
-    <!-- slightly darker than the dark-theme panels #232427 (same colour as the chart background) -->
-    <Setter Property="Background" Value="#1D1E21" />
-    <Setter Property="BorderBrush" Value="#36383C" />
+    <!-- slightly darker than the panels in both themes (colours in App.axaml) -->
+    <Setter Property="Background" Value="{DynamicResource DisplayBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="12,0,14,2" />
   </Style>
@@ -138,27 +139,119 @@
     <Setter Property="FontFamily" Value="Consolas,DejaVu Sans Mono,Menlo,monospace" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="FontSize" Value="54" />
-    <Setter Property="Foreground" Value="#FF3030" />
+    <Setter Property="Foreground" Value="{DynamicResource ReadingDigitsBrush}" />
   </Style>
   <Style Selector="TextBlock.display-label">
     <Setter Property="FontSize" Value="10" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="LetterSpacing" Value="0.8" />
-    <Setter Property="Foreground" Value="#8A8F96" />
+    <Setter Property="Foreground" Value="{DynamicResource DisplayLabelBrush}" />
     <Setter Property="Margin" Value="0,6,0,0" />
   </Style>
   <!-- Setpoint display: green, readout: red -->
   <Style Selector="TextBlock.digits.setpoint">
-    <Setter Property="Foreground" Value="#3DDC6A" />
+    <Setter Property="Foreground" Value="{DynamicResource SetpointDigitsBrush}" />
   </Style>
   <Style Selector="TextBlock.unit">
     <Setter Property="FontSize" Value="34" />
     <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="Foreground" Value="#D62828" />
+    <Setter Property="Foreground" Value="{DynamicResource ReadingUnitBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="Margin" Value="10,0,0,0" />
   </Style>
   <Style Selector="TextBlock.unit.setpoint">
-    <Setter Property="Foreground" Value="#2FB858" />
+    <Setter Property="Foreground" Value="{DynamicResource SetpointUnitBrush}" />
+  </Style>
+  <!-- ===== NumericUpDown: [ text | ▼ | ▲ ] with straight separators; only the outer corners
+       are rounded. Fluent's ButtonSpinner template orders ▲▼ and rounds every part, so it is
+       replaced here (part names PART_* are required by ButtonSpinner). ===== -->
+  <Style Selector="NumericUpDown /template/ ButtonSpinner">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ButtonSpinner">
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                MinHeight="{TemplateBinding MinHeight}">
+          <DockPanel>
+            <StackPanel Name="PART_SpinnerPanel" DockPanel.Dock="Right" Orientation="Horizontal"
+                        IsVisible="{TemplateBinding ShowButtonSpinner}">
+              <RepeatButton Name="PART_DecreaseButton" Classes="spinner"
+                            Theme="{StaticResource FluentButtonSpinnerRepeatButton}"
+                            CornerRadius="0" BorderThickness="1,0,0,0">
+                <PathIcon Data="{StaticResource ButtonSpinnerDecreaseButtonIcon}" Width="16" Height="8" />
+              </RepeatButton>
+              <RepeatButton Name="PART_IncreaseButton" Classes="spinner"
+                            Theme="{StaticResource FluentButtonSpinnerRepeatButton}"
+                            CornerRadius="0,2,2,0" BorderThickness="1,0,0,0">
+                <PathIcon Data="{StaticResource ButtonSpinnerIncreaseButtonIcon}" Width="16" Height="8" />
+              </RepeatButton>
+            </StackPanel>
+            <!-- ClipToBounds: the NumericUpDown template gives its TextBox a -1 margin; without
+                 clipping the TextBox hover background paints over this border -->
+            <ContentPresenter Name="PART_ContentPresenter" ClipToBounds="True"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton.spinner">
+    <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrush}" />
+    <Setter Property="MinWidth" Value="34" />
+  </Style>
+  <!-- the inner text box draws no frame of its own (the spinner border frames everything) -->
+  <!-- the inner text box draws no frame of its own (the spinner border frames everything) -->
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="NumericUpDown:focus-within /template/ ButtonSpinner">
+    <Setter Property="BorderBrush" Value="{DynamicResource TextControlBorderBrushFocused}" />
+  </Style>
+
+  <!-- ===== Sliders: round white thumb with an accent ring, grows slightly on hover ===== -->
+  <Style Selector="Slider /template/ Thumb">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <!-- Fluent sets Background/BorderBrush on the Thumb inside the Slider template,
+             so the colours are taken from resources here -->
+        <Border Classes="slider-thumb" Background="{DynamicResource SliderThumbFillBrush}"
+                BorderBrush="{DynamicResource SliderTrackValueFill}"
+                BorderThickness="3" CornerRadius="10"
+                BoxShadow="0 1 3 0 #40000000" />
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="RenderTransform" Value="scale(1)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Slider:pointerover /template/ Thumb">
+    <Setter Property="RenderTransform" Value="scale(1.15)" />
+  </Style>
+  <Style Selector="Slider:pressed /template/ Thumb">
+    <Setter Property="RenderTransform" Value="scale(1.05)" />
+  </Style>
+  <Style Selector="Slider:disabled /template/ Thumb /template/ Border.slider-thumb">
+    <Setter Property="BorderBrush" Value="{DynamicResource SliderTrackFillDisabled}" />
+  </Style>
+
+  <!-- Chart: background like the V/A displays, other colours per theme (App.axaml) -->
+  <Style Selector="c|TrendChart">
+    <Setter Property="ChartBackground" Value="{DynamicResource DisplayBrush}" />
+    <Setter Property="GridBrush" Value="{DynamicResource ChartGridBrush}" />
+    <Setter Property="FrameBrush" Value="{DynamicResource ChartFrameBrush}" />
+    <Setter Property="LabelBrush" Value="{DynamicResource ChartLabelBrush}" />
+    <Setter Property="VoltageBrush" Value="{DynamicResource ChartVoltageBrush}" />
+    <Setter Property="CurrentBrush" Value="{DynamicResource ChartCurrentBrush}" />
+    <Setter Property="CcBrush" Value="{DynamicResource ChartCcBrush}" />
   </Style>
 </Styles>

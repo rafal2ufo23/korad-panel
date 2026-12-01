@@ -56,7 +56,10 @@
           </Grid>
           <Grid ColumnDefinitions="*,140,Auto" ColumnSpacing="10">
             <Slider Minimum="0" Maximum="{Binding MaxVoltage}" Value="{Binding VoltageSlider}"
-                    SmallChange="0.01" LargeChange="1" VerticalAlignment="Center" Margin="0,-8" />
+                    SmallChange="0.01" LargeChange="1" VerticalAlignment="Center" Margin="0,-8">
+              <!-- square track halves, otherwise the line tapers next to the thumb -->
+              <Slider.Resources><CornerRadius x:Key="ControlCornerRadius">0</CornerRadius></Slider.Resources>
+            </Slider>
             <NumericUpDown Grid.Column="1" Value="{Binding VoltageSetpoint}" Minimum="0" Maximum="{Binding MaxVoltage}"
                            Increment="0.1" FormatString="0.00" ToolTip.Tip="{DynamicResource Panel.VoltageTip}">
               <NumericUpDown.KeyBindings>
@@ -99,7 +102,9 @@
           </Grid>
           <Grid ColumnDefinitions="*,140,Auto" ColumnSpacing="10">
             <Slider Minimum="0" Maximum="{Binding MaxCurrent}" Value="{Binding CurrentSlider}"
-                    SmallChange="0.001" LargeChange="0.1" VerticalAlignment="Center" Margin="0,-8" />
+                    SmallChange="0.001" LargeChange="0.1" VerticalAlignment="Center" Margin="0,-8">
+              <Slider.Resources><CornerRadius x:Key="ControlCornerRadius">0</CornerRadius></Slider.Resources>
+            </Slider>
             <NumericUpDown Grid.Column="1" Value="{Binding CurrentSetpoint}" Minimum="0" Maximum="{Binding MaxCurrent}"
                            Increment="0.01" FormatString="0.000" ToolTip.Tip="{DynamicResource Panel.CurrentTip}">
               <NumericUpDown.KeyBindings>
@@ -198,15 +203,15 @@
           <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding SampleCountText}" />
           <StackPanel Orientation="Horizontal" Spacing="18">
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <Rectangle Width="16" Height="3" Fill="#FFD43B" VerticalAlignment="Center" />
+              <Rectangle Width="16" Height="3" Fill="{DynamicResource ChartVoltageBrush}" VerticalAlignment="Center" />
               <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendV}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <Rectangle Width="16" Height="3" Fill="#4DABF7" VerticalAlignment="Center" />
+              <Rectangle Width="16" Height="3" Fill="{DynamicResource ChartCurrentBrush}" VerticalAlignment="Center" />
               <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendA}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="6">
-              <Rectangle Width="12" Height="12" Fill="#99C62828" VerticalAlignment="Center" />
+              <Rectangle Width="12" Height="12" Fill="{DynamicResource ChartCcLegendBrush}" VerticalAlignment="Center" />
               <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendCC}" />
             </StackPanel>
           </StackPanel>

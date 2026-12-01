@@ -38,10 +38,24 @@ public sealed class TrendChart : Control
     public static readonly StyledProperty<IBrush> CcBrushProperty =
         AvaloniaProperty.Register<TrendChart, IBrush>(nameof(CcBrush), new SolidColorBrush(Color.Parse("#55C62828")));
 
+    // Theme colours (set per theme in Styles/AppStyles.axaml).
+    public static readonly StyledProperty<IBrush> ChartBackgroundProperty =
+        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(ChartBackground), new SolidColorBrush(Color.Parse("#1D1E21")));
+
+    public static readonly StyledProperty<IBrush> GridBrushProperty =
+        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(GridBrush), new SolidColorBrush(Color.Parse("#80606060")));
+
+    public static readonly StyledProperty<IBrush> FrameBrushProperty =
+        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(FrameBrush), new SolidColorBrush(Color.Parse("#808080")));
+
+    public static readonly StyledProperty<IBrush> LabelBrushProperty =
+        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(LabelBrush), new SolidColorBrush(Color.Parse("#B0B8B0")));
+
     static TrendChart()
     {
         AffectsRender<TrendChart>(SamplesProperty, TimeWindowSecondsProperty, MaxVoltageProperty, MaxCurrentProperty,
-            AutoScaleProperty, VoltageBrushProperty, CurrentBrushProperty, CcBrushProperty);
+            AutoScaleProperty, VoltageBrushProperty, CurrentBrushProperty, CcBrushProperty,
+            ChartBackgroundProperty, GridBrushProperty, FrameBrushProperty, LabelBrushProperty);
     }
 
     public MeasurementBuffer? Samples { get => GetValue(SamplesProperty); set => SetValue(SamplesProperty, value); }
@@ -53,10 +67,11 @@ public sealed class TrendChart : Control
     public IBrush CurrentBrush { get => GetValue(CurrentBrushProperty); set => SetValue(CurrentBrushProperty, value); }
     public IBrush CcBrush { get => GetValue(CcBrushProperty); set => SetValue(CcBrushProperty, value); }
 
-    private static readonly IBrush Background = new SolidColorBrush(Color.FromRgb(0x1D, 0x1E, 0x21));
-    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromArgb(0x80, 0x60, 0x60, 0x60)), 1);
-    private static readonly IPen FramePen = new Pen(new SolidColorBrush(Color.FromRgb(0x80, 0x80, 0x80)), 1);
-    private static readonly IBrush LabelBrush = new SolidColorBrush(Color.FromRgb(0xB0, 0xB8, 0xB0));
+    public IBrush ChartBackground { get => GetValue(ChartBackgroundProperty); set => SetValue(ChartBackgroundProperty, value); }
+    public IBrush GridBrush { get => GetValue(GridBrushProperty); set => SetValue(GridBrushProperty, value); }
+    public IBrush FrameBrush { get => GetValue(FrameBrushProperty); set => SetValue(FrameBrushProperty, value); }
+    public IBrush LabelBrush { get => GetValue(LabelBrushProperty); set => SetValue(LabelBrushProperty, value); }
+
     private static readonly Typeface LabelFace = new("Inter");
     private const double LabelSpacingPx = 24;
 
@@ -75,7 +90,9 @@ public sealed class TrendChart : Control
     public override void Render(DrawingContext ctx)
     {
         var bounds = new Rect(Bounds.Size);
-        ctx.FillRectangle(Background, bounds);
+        ctx.FillRectangle(ChartBackground, bounds);
+        var GridPen = new Pen(GridBrush, 1);
+        var FramePen = new Pen(FrameBrush, 1);
 
         const double left = 46, right = 46, top = 10, bottom = 26;
         var plot = new Rect(left, top, Math.Max(10, bounds.Width - left - right), Math.Max(10, bounds.Height - top - bottom));
