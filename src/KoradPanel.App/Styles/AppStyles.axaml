@@ -168,7 +168,10 @@
     <Setter Property="Padding" Value="12,0,14,2" />
   </Style>
   <Style Selector="TextBlock.digits">
-    <Setter Property="FontFamily" Value="Consolas,DejaVu Sans Mono,Menlo,monospace" />
+    <!-- Inter (bundled, same on every OS): plain zero without a dot/slash; tabular figures
+         (tnum) keep all digits equally wide so the readout does not jitter -->
+    <Setter Property="FontFamily" Value="fonts:Inter#Inter" />
+    <Setter Property="FontFeatures" Value="+tnum" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="FontSize" Value="54" />
     <Setter Property="Foreground" Value="{DynamicResource ReadingDigitsBrush}" />
