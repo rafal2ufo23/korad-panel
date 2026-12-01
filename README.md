@@ -35,7 +35,8 @@ dotnet publish src/KoradPanel.App -c Release -r osx-arm64 --self-contained -p:Pu
 
 * **Górny pasek** – stan połączenia (model, port), przyciski *Połącz/Rozłącz* i *Ustawienia*.
 * **Ustawienia** (zapisywane do pliku JSON):
-  * *Ogólne* – motyw jasny/ciemny, ścieżka pliku ustawień;
+  * *Ogólne* – język (English – domyślny, Polski, Deutsch; z flagami), motyw jasny/ciemny,
+    ścieżka pliku ustawień;
   * *Komunikacja* – port (z opisem USB VID:PID, wpisywany ręcznie, automatyczne wyszukiwanie
     zasilacza `*IDN?`), prędkość i parametry łącza, timeout i przerwa między komendami.
 * **Panel sterowania** – wyświetlacze V/A, moc, tryb CV/CC, nastawy (pole + suwak, Enter = ustaw),
@@ -43,6 +44,18 @@ dotnet publish src/KoradPanel.App -c Release -r osx-arm64 --self-contained -p:Pu
   automatycznie z modelu (np. KA3005P → 31 V / 5,1 A).
 * **Wykresy** napięcia i prądu (okno 30 s – 1 h), konfigurowalny okres odpytywania, eksport do CSV.
 * **Dziennik komunikacji** z podglądem ramek TX/RX (cykliczne odpytywanie domyślnie ukryte).
+
+## Tłumaczenia
+
+Teksty interfejsu są w `src/KoradPanel.App/Lang/{en,pl,de}.axaml`. Pliki te są **generowane** –
+tłumaczenia edytuje się w jednej tabeli w `tools/gen_lang.py`, a potem:
+
+```bash
+python3 tools/gen_lang.py
+```
+
+Nowy język: dodaj kolumnę w tabeli, kod w `Loc.Languages` (`Services/Loc.cs`) i flagę `Flag.<kod>`
+w `Styles/Flags.axaml`.
 
 ## Symulator (test bez zasilacza, Linux/macOS)
 

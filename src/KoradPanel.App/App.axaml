@@ -1,9 +1,15 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KoradPanel.App.ViewModels"
              x:Class="KoradPanel.App.App"
              RequestedThemeVariant="Default">
   <Application.Resources>
     <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://KoradPanel/Styles/Flags.axaml" />
+        <!-- English strings: default and fallback; Loc.SetLanguage merges the selected language on top -->
+        <ResourceInclude Source="avares://KoradPanel/Lang/en.axaml" />
+      </ResourceDictionary.MergedDictionaries>
       <!-- Flat look with a subtle 3 px corner radius everywhere -->
       <CornerRadius x:Key="ControlCornerRadius">3</CornerRadius>
       <CornerRadius x:Key="OverlayCornerRadius">3</CornerRadius>
@@ -108,6 +114,12 @@
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
   </Application.Resources>
+  <Application.DataTemplates>
+    <!-- Localised combo box options -->
+    <DataTemplate x:DataType="vm:OptionBase">
+      <TextBlock Text="{Binding Name}" />
+    </DataTemplate>
+  </Application.DataTemplates>
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>

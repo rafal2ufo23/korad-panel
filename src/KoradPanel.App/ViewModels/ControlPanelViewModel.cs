@@ -3,6 +3,7 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KoradPanel.App.Controls;
+using KoradPanel.App.Services;
 using KoradPanel.Core.Protocol;
 
 namespace KoradPanel.App.ViewModels;
@@ -26,6 +27,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         _pollIntervalMs = Math.Clamp(pollIntervalMs, 100, 5000);
         _selectedChartWindow = ChartWindows.FirstOrDefault(o => o.Value == chartWindowSeconds) ?? ChartWindows[1];
         _connection.ConnectionChanged += OnConnectionChanged;
+        Loc.LanguageChanged += (_, _) => OnPropertyChanged(nameof(SampleCountText));
     }
 
     private KoradPowerSupply Psu => _connection.PowerSupply;
@@ -111,7 +113,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     private void SendToggle(string name, Func<bool, CancellationToken, Task> send, bool value)
     {
         if (_suppressCommands || !IsActive) return;
-        _ = RunAsync(() => send(value, CancellationToken.None), $"Nie udało się wysłać {name}");
+        _ = RunAsync(() => send(value, CancellationToken.None), Loc.F("Err.Send", name));
     }
 
     // ---------- polling / charts ----------
@@ -119,7 +121,8 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
 
     public IReadOnlyList<Option<int>> ChartWindows { get; } =
     [
-        new(30, "30 s"), new(60, "1 min"), new(300, "5 min"), new(900, "15 min"), new(3600, "1 h"),
+        Option<int>.Literal(30, "30 s"), Option<int>.Literal(60, "1 min"), Option<int>.Literal(300, "5 min"),
+        Option<int>.Literal(900, "15 min"), Option<int>.Literal(3600, "1 h"),
     ];
 
     [ObservableProperty]
@@ -134,6 +137,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     public MeasurementBuffer Samples { get; } = new();
 
     public int SampleCount => Samples.Count;
+    public string SampleCountText => Loc.F("Chart.Samples", Samples.Count);
 
     /// <summary>Opens a "save file" dialog and returns a writable stream (set by the view).</summary>
     public Func<string, Task<Stream?>>? SaveFileDialog { get; set; }
@@ -162,7 +166,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         ModelName = model.Name;
         MaxVoltage = model.MaxVoltage;
         MaxCurrent = model.MaxCurrent;
-        _log(LogKind.Info, $"Model {model.Name}: zakres 0–{model.MaxVoltage:0.##} V, 0–{model.MaxCurrent:0.###} A.");
+        _log(LogKind.Info, Loc.F("Log.Model", model.Name, model.MaxVoltage.ToString("0.##"), model.MaxCurrent.ToString("0.###")));
 
         _voltageEditDirty = _currentEditDirty = false;
         await RefreshSetpointsAsync(force: true);
@@ -199,7 +203,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
                 if (ct.IsCancellationRequested) break;
 
                 ApplyReadings(started, v, i, st);
-                if (!CommOk) _log(LogKind.Info, "Komunikacja przywrócona.");
+                if (!CommOk) _log(LogKind.Info, Loc.T("Log.CommRestored"));
                 failures = 0;
                 CommOk = true;
             }
@@ -207,7 +211,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
             catch when (ct.IsCancellationRequested || !_connection.IsConnected) { break; } // user disconnected mid-query
             catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException)
             {
-                _log(LogKind.Error, $"Utracono połączenie z portem: {ex.Message}");
+                _log(LogKind.Error, Loc.F("Log.PortLost", Loc.Error(ex)));
                 _connection.Disconnect();
                 break;
             }
@@ -216,7 +220,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
                 if (++failures == FailuresBeforeWarning)
                 {
                     CommOk = false;
-                    _log(LogKind.Error, $"Brak odpowiedzi zasilacza ({ex.Message}).");
+                    _log(LogKind.Error, Loc.F("Log.NoReply", Loc.Error(ex)));
                 }
             }
 
@@ -242,6 +246,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
 
         Samples.Add(new MeasurementSample(time, v, i, st.Channel1Mode, st.OutputEnabled));
         OnPropertyChanged(nameof(SampleCount));
+        OnPropertyChanged(nameof(SampleCountText));
     }
 
     private async Task RefreshSetpointsAsync(bool force, CancellationToken ct = default)
@@ -264,7 +269,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         catch (OperationCanceledException) { throw; }
         catch (Exception ex) when (force)
         {
-            _log(LogKind.Error, $"Nie udało się odczytać nastaw: {ex.Message}");
+            _log(LogKind.Error, Loc.F("Err.ReadSetpoints", Loc.Error(ex)));
         }
     }
 
@@ -276,7 +281,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         await Psu.SetVoltageAsync(v);
         _voltageEditDirty = false;
         await RefreshSetpointsAsync(force: false);
-    }, "Nie udało się ustawić napięcia");
+    }, Loc.T("Err.SetVoltage"));
 
     [RelayCommand]
     private Task ApplyCurrentAsync() => RunAsync(async () =>
@@ -285,37 +290,38 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         await Psu.SetCurrentAsync(a);
         _currentEditDirty = false;
         await RefreshSetpointsAsync(force: false);
-    }, "Nie udało się ustawić prądu");
+    }, Loc.T("Err.SetCurrent"));
 
     [RelayCommand]
-    private Task OutputOnAsync() => RunAsync(async () => { await Psu.SetOutputAsync(true); IsOutputOn = true; }, "Nie udało się włączyć wyjścia");
+    private Task OutputOnAsync() => RunAsync(async () => { await Psu.SetOutputAsync(true); IsOutputOn = true; }, Loc.T("Err.OutputOn"));
 
     [RelayCommand]
-    private Task OutputOffAsync() => RunAsync(async () => { await Psu.SetOutputAsync(false); IsOutputOn = false; }, "Nie udało się wyłączyć wyjścia");
+    private Task OutputOffAsync() => RunAsync(async () => { await Psu.SetOutputAsync(false); IsOutputOn = false; }, Loc.T("Err.OutputOff"));
 
     [RelayCommand]
     private Task RecallAsync(string? memory) => RunAsync(async () =>
     {
         var m = int.Parse(memory ?? "1", CultureInfo.InvariantCulture);
         await Psu.RecallAsync(m);
-        _log(LogKind.Info, $"Przywołano pamięć M{m}.");
+        _log(LogKind.Info, Loc.F("Log.Recalled", m));
         await Task.Delay(150);
         await RefreshSetpointsAsync(force: true);
-    }, "Nie udało się przywołać pamięci");
+    }, Loc.T("Err.Recall"));
 
     [RelayCommand]
     private Task SaveMemoryAsync(string? memory) => RunAsync(async () =>
     {
         var m = int.Parse(memory ?? "1", CultureInfo.InvariantCulture);
         await Psu.SaveAsync(m);
-        _log(LogKind.Info, $"Zapisano bieżące nastawy w pamięci M{m}.");
-    }, "Nie udało się zapisać pamięci");
+        _log(LogKind.Info, Loc.F("Log.Saved", m));
+    }, Loc.T("Err.Save"));
 
     [RelayCommand]
     private void ClearChart()
     {
         Samples.Clear();
         OnPropertyChanged(nameof(SampleCount));
+        OnPropertyChanged(nameof(SampleCountText));
     }
 
     [RelayCommand]
@@ -323,7 +329,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     {
         if (Samples.Count == 0)
         {
-            _log(LogKind.Error, "Brak danych do eksportu.");
+            _log(LogKind.Error, Loc.T("Err.NoData"));
             return;
         }
         if (SaveFileDialog is null) return;
@@ -345,7 +351,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
                 s.Mode == RegulationMode.ConstantVoltage ? "CV" : "CC",
                 s.OutputOn ? "1" : "0"));
         }
-        _log(LogKind.Info, $"Zapisano {Samples.Count} próbek do {name}.");
+        _log(LogKind.Info, Loc.F("Log.Exported", Samples.Count, name));
     }
 
     private async Task RunAsync(Func<Task> action, string errorPrefix)
@@ -357,7 +363,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            _log(LogKind.Error, $"{errorPrefix}: {ex.Message}");
+            _log(LogKind.Error, $"{errorPrefix}: {Loc.Error(ex)}");
         }
     }
 

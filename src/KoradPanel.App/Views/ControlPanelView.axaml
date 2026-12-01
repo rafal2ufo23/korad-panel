@@ -29,11 +29,11 @@
       <!-- Voltage -->
       <Border Grid.Column="0" Classes="card">
         <StackPanel Spacing="12">
-          <TextBlock Classes="section" Text="NAPIĘCIE" />
+          <TextBlock Classes="section" Text="{DynamicResource Panel.Voltage}" />
           <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
             <Border Classes="display">
               <Grid RowDefinitions="Auto,*">
-                <TextBlock Classes="display-label" Text="NASTAWA" />
+                <TextBlock Classes="display-label" Text="{DynamicResource Panel.Setpoint}" />
                 <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Classes="digits setpoint" Text="{Binding VoltageSetpointText}" />
@@ -44,7 +44,7 @@
             </Border>
             <Border Grid.Column="1" Classes="display">
               <Grid RowDefinitions="Auto,*">
-                <TextBlock Classes="display-label" Text="ODCZYT" />
+                <TextBlock Classes="display-label" Text="{DynamicResource Panel.Reading}" />
                 <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Classes="digits" Text="{Binding VoltageText}" />
@@ -58,12 +58,12 @@
             <Slider Minimum="0" Maximum="{Binding MaxVoltage}" Value="{Binding VoltageSlider}"
                     SmallChange="0.01" LargeChange="1" VerticalAlignment="Center" Margin="0,-8" />
             <NumericUpDown Grid.Column="1" Value="{Binding VoltageSetpoint}" Minimum="0" Maximum="{Binding MaxVoltage}"
-                           Increment="0.1" FormatString="0.00" ToolTip.Tip="Zadane napięcie [V] (Enter = ustaw)">
+                           Increment="0.1" FormatString="0.00" ToolTip.Tip="{DynamicResource Panel.VoltageTip}">
               <NumericUpDown.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding ApplyVoltageCommand}" />
               </NumericUpDown.KeyBindings>
             </NumericUpDown>
-            <Button Grid.Column="2" Classes="accent" Content="Ustaw" MinWidth="80" HorizontalContentAlignment="Center"
+            <Button Grid.Column="2" Classes="accent" Content="{DynamicResource Panel.Apply}" MinWidth="80" HorizontalContentAlignment="Center"
                     Command="{Binding ApplyVoltageCommand}" />
           </Grid>
         </StackPanel>
@@ -72,11 +72,11 @@
       <!-- Current -->
       <Border Grid.Column="1" Classes="card">
         <StackPanel Spacing="12">
-          <TextBlock Classes="section" Text="PRĄD" />
+          <TextBlock Classes="section" Text="{DynamicResource Panel.Current}" />
           <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
             <Border Classes="display">
               <Grid RowDefinitions="Auto,*">
-                <TextBlock Classes="display-label" Text="NASTAWA" />
+                <TextBlock Classes="display-label" Text="{DynamicResource Panel.Setpoint}" />
                 <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Classes="digits setpoint" Text="{Binding CurrentSetpointText}" />
@@ -87,7 +87,7 @@
             </Border>
             <Border Grid.Column="1" Classes="display">
               <Grid RowDefinitions="Auto,*">
-                <TextBlock Classes="display-label" Text="ODCZYT" />
+                <TextBlock Classes="display-label" Text="{DynamicResource Panel.Reading}" />
                 <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Right">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Classes="digits" Text="{Binding CurrentText}" />
@@ -101,12 +101,12 @@
             <Slider Minimum="0" Maximum="{Binding MaxCurrent}" Value="{Binding CurrentSlider}"
                     SmallChange="0.001" LargeChange="0.1" VerticalAlignment="Center" Margin="0,-8" />
             <NumericUpDown Grid.Column="1" Value="{Binding CurrentSetpoint}" Minimum="0" Maximum="{Binding MaxCurrent}"
-                           Increment="0.01" FormatString="0.000" ToolTip.Tip="Ograniczenie prądu [A] (Enter = ustaw)">
+                           Increment="0.01" FormatString="0.000" ToolTip.Tip="{DynamicResource Panel.CurrentTip}">
               <NumericUpDown.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding ApplyCurrentCommand}" />
               </NumericUpDown.KeyBindings>
             </NumericUpDown>
-            <Button Grid.Column="2" Classes="accent" Content="Ustaw" MinWidth="80" HorizontalContentAlignment="Center"
+            <Button Grid.Column="2" Classes="accent" Content="{DynamicResource Panel.Apply}" MinWidth="80" HorizontalContentAlignment="Center"
                     Command="{Binding ApplyCurrentCommand}" />
           </Grid>
         </StackPanel>
@@ -122,11 +122,11 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
               <TextBlock Text="{Binding PowerText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
               <Border Classes="badge" Classes.cv="{Binding IsCv}" Classes.cc="{Binding IsCc}"
-                      ToolTip.Tip="CV – stabilizacja napięcia, CC – ograniczenie prądu">
+                      ToolTip.Tip="{DynamicResource Panel.ModeTip}">
                 <TextBlock Text="{Binding ModeText}" />
               </Border>
             </StackPanel>
-            <TextBlock Classes="section" Text="WYJŚCIE" />
+            <TextBlock Classes="section" Text="{DynamicResource Panel.Output}" />
           </DockPanel>
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Border Classes="led" Classes.on="{Binding IsOutputOn}" Width="14" Height="14" Margin="0,0,4,0" />
@@ -139,13 +139,13 @@
       <!-- Protections -->
       <Border Grid.Column="1" Classes="card">
         <StackPanel Spacing="10">
-          <TextBlock Classes="section" Text="ZABEZPIECZENIA" />
+          <TextBlock Classes="section" Text="{DynamicResource Panel.Protection}" />
           <StackPanel Orientation="Horizontal" Spacing="6">
             <ToggleButton Classes="prot" Content="OVP" IsChecked="{Binding OvpOn}"
-                          ToolTip.Tip="Zabezpieczenie nadnapięciowe (stan nie jest odczytywany z zasilacza)" />
+                          ToolTip.Tip="{DynamicResource Panel.OvpTip}" />
             <ToggleButton Classes="prot" Content="OCP" IsChecked="{Binding OcpOn}"
-                          ToolTip.Tip="Zabezpieczenie nadprądowe (stan nie jest odczytywany z zasilacza)" />
-            <ToggleButton Classes="prot" Content="BEEP" IsChecked="{Binding BeepOn}" ToolTip.Tip="Sygnał dźwiękowy" />
+                          ToolTip.Tip="{DynamicResource Panel.OcpTip}" />
+            <ToggleButton Classes="prot" Content="BEEP" IsChecked="{Binding BeepOn}" ToolTip.Tip="{DynamicResource Panel.BeepTip}" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -153,9 +153,9 @@
       <!-- Memories -->
       <Border Grid.Column="2" Classes="card">
         <StackPanel Spacing="10">
-          <TextBlock Classes="section" Text="PAMIĘCI" />
+          <TextBlock Classes="section" Text="{DynamicResource Panel.Memories}" />
           <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
-            <TextBlock Classes="muted" Text="Przywołaj" />
+            <TextBlock Classes="muted" Text="{DynamicResource Panel.Recall}" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
               <Button Classes="mem" Content="M1" Command="{Binding RecallCommand}" CommandParameter="1" />
               <Button Classes="mem" Content="M2" Command="{Binding RecallCommand}" CommandParameter="2" />
@@ -163,13 +163,13 @@
               <Button Classes="mem" Content="M4" Command="{Binding RecallCommand}" CommandParameter="4" />
               <Button Classes="mem" Content="M5" Command="{Binding RecallCommand}" CommandParameter="5" />
             </StackPanel>
-            <TextBlock Grid.Row="1" Classes="muted" Text="Zapisz" />
+            <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource Panel.Store}" />
             <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="4">
-              <Button Classes="mem" Content="M1" Command="{Binding SaveMemoryCommand}" CommandParameter="1" ToolTip.Tip="Zapisz bieżące nastawy w M1" />
-              <Button Classes="mem" Content="M2" Command="{Binding SaveMemoryCommand}" CommandParameter="2" ToolTip.Tip="Zapisz bieżące nastawy w M2" />
-              <Button Classes="mem" Content="M3" Command="{Binding SaveMemoryCommand}" CommandParameter="3" ToolTip.Tip="Zapisz bieżące nastawy w M3" />
-              <Button Classes="mem" Content="M4" Command="{Binding SaveMemoryCommand}" CommandParameter="4" ToolTip.Tip="Zapisz bieżące nastawy w M4" />
-              <Button Classes="mem" Content="M5" Command="{Binding SaveMemoryCommand}" CommandParameter="5" ToolTip.Tip="Zapisz bieżące nastawy w M5" />
+              <Button Classes="mem" Content="M1" Command="{Binding SaveMemoryCommand}" CommandParameter="1" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+              <Button Classes="mem" Content="M2" Command="{Binding SaveMemoryCommand}" CommandParameter="2" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+              <Button Classes="mem" Content="M3" Command="{Binding SaveMemoryCommand}" CommandParameter="3" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+              <Button Classes="mem" Content="M4" Command="{Binding SaveMemoryCommand}" CommandParameter="4" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+              <Button Classes="mem" Content="M5" Command="{Binding SaveMemoryCommand}" CommandParameter="5" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
             </StackPanel>
           </Grid>
         </StackPanel>
@@ -181,33 +181,33 @@
       <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-            <TextBlock Classes="muted" Text="Okno" />
+            <TextBlock Classes="muted" Text="{DynamicResource Chart.Window}" />
             <ComboBox ItemsSource="{Binding ChartWindows}" SelectedItem="{Binding SelectedChartWindow}" MinWidth="90" />
-            <TextBlock Classes="muted" Text="Odświeżanie [ms]" Margin="8,0,0,0" />
+            <TextBlock Classes="muted" Text="{DynamicResource Chart.Refresh}" Margin="8,0,0,0" />
             <NumericUpDown Value="{Binding PollIntervalMs}" Minimum="100" Maximum="5000" Increment="50"
                            FormatString="0" Width="120" />
-            <CheckBox Content="Autoskala" IsChecked="{Binding ChartAutoScale}" Margin="8,0,0,0" />
-            <Button Content="Wyczyść" Command="{Binding ClearChartCommand}" />
-            <Button Content="Eksport CSV" Command="{Binding ExportCsvCommand}" />
+            <CheckBox Content="{DynamicResource Chart.AutoScale}" IsChecked="{Binding ChartAutoScale}" Margin="8,0,0,0" />
+            <Button Content="{DynamicResource Common.Clear}" Command="{Binding ClearChartCommand}" />
+            <Button Content="{DynamicResource Chart.Export}" Command="{Binding ExportCsvCommand}" />
           </StackPanel>
-          <TextBlock Classes="section" Text="WYKRES" />
+          <TextBlock Classes="section" Text="{DynamicResource Chart.Title}" />
         </DockPanel>
 
         <!-- Legend -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-          <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding SampleCount, StringFormat='{}{0} próbek'}" />
+          <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding SampleCountText}" />
           <StackPanel Orientation="Horizontal" Spacing="18">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Rectangle Width="16" Height="3" Fill="#FFD43B" VerticalAlignment="Center" />
-              <TextBlock Classes="muted" Text="Napięcie [V] — skala lewa" />
+              <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendV}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Rectangle Width="16" Height="3" Fill="#4DABF7" VerticalAlignment="Center" />
-              <TextBlock Classes="muted" Text="Prąd [A] — skala prawa" />
+              <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendA}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Rectangle Width="12" Height="12" Fill="#99C62828" VerticalAlignment="Center" />
-              <TextBlock Classes="muted" Text="Tryb CC" />
+              <TextBlock Classes="muted" Text="{DynamicResource Chart.LegendCC}" />
             </StackPanel>
           </StackPanel>
         </DockPanel>

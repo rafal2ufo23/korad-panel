@@ -1,0 +1,35 @@
+<!-- Vector flags for the language selector (3:2 / 2:1 aspect drawn into a 24x16 box). -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- United Kingdom (simplified Union Jack) -->
+  <DrawingImage x:Key="Flag.en">
+    <DrawingGroup ClipGeometry="M0,0 H60 V30 H0 Z">
+      <GeometryDrawing Brush="#012169" Geometry="M0,0 H60 V30 H0 Z" />
+      <GeometryDrawing Geometry="M0,0 L60,30 M60,0 L0,30">
+        <GeometryDrawing.Pen><Pen Brush="White" Thickness="6" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M0,0 L60,30 M60,0 L0,30">
+        <GeometryDrawing.Pen><Pen Brush="#C8102E" Thickness="2" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="White" Geometry="M25,0 H35 V30 H25 Z M0,10 H60 V20 H0 Z" />
+      <GeometryDrawing Brush="#C8102E" Geometry="M27,0 H33 V30 H27 Z M0,12 H60 V18 H0 Z" />
+    </DrawingGroup>
+  </DrawingImage>
+
+  <!-- Poland -->
+  <DrawingImage x:Key="Flag.pl">
+    <DrawingGroup ClipGeometry="M0,0 H16 V10 H0 Z">
+      <GeometryDrawing Brush="White" Geometry="M0,0 H16 V5 H0 Z" />
+      <GeometryDrawing Brush="#DC143C" Geometry="M0,5 H16 V10 H0 Z" />
+    </DrawingGroup>
+  </DrawingImage>
+
+  <!-- Germany -->
+  <DrawingImage x:Key="Flag.de">
+    <DrawingGroup ClipGeometry="M0,0 H5 V3 H0 Z">
+      <GeometryDrawing Brush="#000000" Geometry="M0,0 H5 V1 H0 Z" />
+      <GeometryDrawing Brush="#DD0000" Geometry="M0,1 H5 V2 H0 Z" />
+      <GeometryDrawing Brush="#FFCE00" Geometry="M0,2 H5 V3 H0 Z" />
+    </DrawingGroup>
+  </DrawingImage>
+</ResourceDictionary>

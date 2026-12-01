@@ -15,7 +15,7 @@ public sealed class KoradPowerSupply(KoradSerialTransport transport, int channel
     public async Task<KoradStatus> GetStatusAsync(CancellationToken ct = default)
     {
         var bytes = await Transport.QueryBytesAsync(KoradCommands.Status, ct).ConfigureAwait(false);
-        if (bytes.Length == 0) throw new InvalidDataException("Pusta odpowiedź na STATUS?.");
+        if (bytes.Length == 0) throw new InvalidDataException("Empty reply to STATUS?.");
         return new KoradStatus(bytes[0]);
     }
 
@@ -48,7 +48,7 @@ public sealed class KoradPowerSupply(KoradSerialTransport transport, int channel
         var end = 0;
         while (end < s.Length && (char.IsDigit(s[end]) || s[end] is '.' or '-' or '+')) end++;
         if (end == 0 || !double.TryParse(s.AsSpan(0, end), NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
-            throw new FormatException($"Nieprawidłowa odpowiedź liczbowa: \"{reply}\".");
+            throw new FormatException($"Invalid numeric reply: \"{reply}\".");
         return v;
     }
 }

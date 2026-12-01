@@ -4,10 +4,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:KoradPanel.App.ViewModels"
         xmlns:views="using:KoradPanel.App.Views"
+        xmlns:svc="using:KoradPanel.App.Services"
         mc:Ignorable="d" d:DesignWidth="620" d:DesignHeight="680"
         x:Class="KoradPanel.App.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
-        Title="Ustawienia"
+        Title="{DynamicResource Set.Title}"
         Width="620" Height="680" MinWidth="520" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <Window.Styles>
@@ -24,22 +25,44 @@
             Background="{DynamicResource StatusBarBrush}"
             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0">
       <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-          <Button Classes="accent" Content="Zapisz" MinWidth="100" HorizontalContentAlignment="Center"
+          <Button Classes="accent" Content="{DynamicResource Set.Save}" MinWidth="100" HorizontalContentAlignment="Center"
                   Command="{Binding SaveCommand}" IsDefault="True" />
-          <Button Content="Anuluj" MinWidth="100" HorizontalContentAlignment="Center"
+          <Button Content="{DynamicResource Set.Cancel}" MinWidth="100" HorizontalContentAlignment="Center"
                   Command="{Binding CancelCommand}" IsCancel="True" />
       </StackPanel>
     </Border>
 
     <TabControl Padding="16,8,16,16">
-      <TabItem Header="Ogólne">
+      <TabItem Header="{DynamicResource Set.TabGeneral}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Spacing="12">
             <Border Classes="card">
               <StackPanel Spacing="12">
-                <TextBlock Classes="section" Text="WYGLĄD" />
+                <TextBlock Classes="section" Text="{DynamicResource Set.LanguageSection}" />
                 <Grid ColumnDefinitions="140,*">
-                  <TextBlock Classes="label" Text="Motyw" />
+                  <TextBlock Classes="label" Text="{DynamicResource Set.Language}" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="svc:LanguageInfo">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                          <Border BorderBrush="#40000000" BorderThickness="1" VerticalAlignment="Center">
+                            <Image Source="{Binding Flag}" Width="24" Height="16" Stretch="Fill" />
+                          </Border>
+                          <TextBlock Text="{Binding NativeName}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </Grid>
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Set.LanguageNote}" />
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="section" Text="{DynamicResource Set.Appearance}" />
+                <Grid ColumnDefinitions="140,*">
+                  <TextBlock Classes="label" Text="{DynamicResource Set.Theme}" />
                   <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
                             ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" />
                 </Grid>
@@ -47,18 +70,18 @@
             </Border>
             <Border Classes="card">
               <StackPanel Spacing="8">
-                <TextBlock Classes="section" Text="PLIK USTAWIEŃ" />
+                <TextBlock Classes="section" Text="{DynamicResource Set.SettingsFile}" />
                 <SelectableTextBlock Text="{Binding SettingsFilePath}" TextWrapping="Wrap"
                                      FontFamily="Consolas,DejaVu Sans Mono,Menlo,monospace" FontSize="12" />
                 <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="Ustawienia są zapisywane po kliknięciu „Zapisz” oraz przy zamykaniu programu (nastawy wykresu, stan dziennika)." />
+                           Text="{DynamicResource Set.SettingsFileNote}" />
               </StackPanel>
             </Border>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
 
-      <TabItem Header="Komunikacja">
+      <TabItem Header="{DynamicResource Set.TabComm}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <views:CommunicationSettingsView DataContext="{Binding Connection}" Margin="0,0,4,0" />
         </ScrollViewer>

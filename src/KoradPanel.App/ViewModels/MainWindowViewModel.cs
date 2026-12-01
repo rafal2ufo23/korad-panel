@@ -19,7 +19,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _logExpanded = _settings.LogExpanded;
         Theme = _settings.Theme;
         ThemeService.Apply(Theme);
-        AddLog(LogKind.Info, $"KORAD Panel {Version} — ustawienia: {_settingsService.FilePath}");
+        Language = _settings.Language;
+        Loc.SetLanguage(Language);
+        AddLog(LogKind.Info, Loc.F("Log.Startup", Version, _settingsService.FilePath));
         Connection = new ConnectionViewModel(_settings.Serial, AddLog);
         Connection.ConnectionChanged += (_, _) => SaveSettings();
         ControlPanel = new ControlPanelViewModel(Connection, AddLog, _settings.PollIntervalMs, _settings.ChartWindowSeconds);
@@ -30,6 +32,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public ConnectionViewModel Connection { get; }
     public AppTheme Theme { get; set; }
+    public string Language { get; set; } = Loc.DefaultLanguage;
     public string SettingsFilePath => _settingsService.FilePath;
     public ControlPanelViewModel ControlPanel { get; }
 
@@ -58,6 +61,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public void SaveSettings()
     {
         _settings.Theme = Theme;
+        _settings.Language = Language;
         _settings.Serial = Connection.BuildSettings();
         _settings.PollIntervalMs = ControlPanel.PollIntervalMs;
         _settings.LogExpanded = LogExpanded;

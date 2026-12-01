@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Generates src/KoradPanel.App/Lang/{en,pl,de}.axaml from the single translation table below.
+Edit the table and re-run:  python3 tools/gen_lang.py"""
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+# key: (English, Polski, Deutsch)
+T = {
+ # ---- top bar / main window
+ "Top.ConnectTip": ("Connect to the power supply (port and parameters in Settings)", "Połącz z zasilaczem (port i parametry w Ustawieniach)", "Mit dem Netzgerät verbinden (Port und Parameter in den Einstellungen)"),
+ "Top.Settings": ("Settings", "Ustawienia", "Einstellungen"),
+ "Conn.Connect": ("Connect", "Połącz", "Verbinden"),
+ "Conn.Disconnect": ("Disconnect", "Rozłącz", "Trennen"),
+ "Conn.NoResponse": ("Device not responding", "Urządzenie nie odpowiada", "Gerät antwortet nicht"),
+ "Conn.DisconnectedSelectPort": ("Disconnected — select a port in Settings", "Rozłączono — wybierz port w ustawieniach", "Getrennt — Port in den Einstellungen wählen"),
+ "Conn.Disconnected": ("Disconnected", "Rozłączono", "Getrennt"),
+ "Conn.ManualPort": ("entered manually", "wpisany ręcznie", "manuell eingegeben"),
+ "Conn.Connecting": ("Connecting…", "Łączenie…", "Verbinde…"),
+ "Conn.Searching": ("Searching: {0}", "Szukanie: {0}", "Suche: {0}"),
+ "Log.Title": ("COMMUNICATION LOG", "DZIENNIK KOMUNIKACJI", "KOMMUNIKATIONSPROTOKOLL"),
+ "Log.Frames": ("TX/RX frames", "Ramki TX/RX", "TX/RX-Frames"),
+ "Log.Polling": ("Include polling", "Także odpytywanie", "Auch Abfragen"),
+ "Common.Clear": ("Clear", "Wyczyść", "Löschen"),
+ # ---- log messages
+ "Log.Startup": ("KORAD Panel {0} — settings: {1}", "KORAD Panel {0} — ustawienia: {1}", "KORAD Panel {0} — Einstellungen: {1}"),
+ "Log.NoPorts": ("No serial ports found.", "Nie znaleziono portów szeregowych.", "Keine seriellen Schnittstellen gefunden."),
+ "Log.Ports": ("Ports: {0}", "Porty: {0}", "Ports: {0}"),
+ "Log.PortOpened": ("Port {0} opened.", "Otwarto port {0}.", "Port {0} geöffnet."),
+ "Log.Device": ("Device: {0}", "Urządzenie: {0}", "Gerät: {0}"),
+ "Log.NoIdn": ("Port open, but the device does not respond to *IDN? — check the baud rate and the cable.", "Port otwarty, ale urządzenie nie odpowiada na *IDN? — sprawdź prędkość i kabel.", "Port geöffnet, aber das Gerät antwortet nicht auf *IDN? — Baudrate und Kabel prüfen."),
+ "Log.OpenFailed": ("Cannot open {0}: {1}", "Nie można otworzyć {0}: {1}", "{0} kann nicht geöffnet werden: {1}"),
+ "Log.HintLinux": ("Hint: the port may be used by another program or you lack permissions — add your user to the 'dialout' group (sudo usermod -aG dialout $USER) and log in again.", "Wskazówka: port może być zajęty przez inny program albo brak uprawnień — dodaj użytkownika do grupy 'dialout' (sudo usermod -aG dialout $USER) i zaloguj się ponownie.", "Hinweis: Der Port wird evtl. von einem anderen Programm verwendet oder es fehlen Rechte — Benutzer zur Gruppe 'dialout' hinzufügen (sudo usermod -aG dialout $USER) und neu anmelden."),
+ "Log.HintOther": ("Hint: the port is probably used by another program (e.g. the original KORAD software).", "Wskazówka: port jest prawdopodobnie zajęty przez inny program (np. oryginalne oprogramowanie KORAD).", "Hinweis: Der Port wird wahrscheinlich von einem anderen Programm verwendet (z. B. der Original-KORAD-Software)."),
+ "Log.Disconnected": ("Disconnected.", "Rozłączono.", "Getrennt."),
+ "Log.Status": ("Status: {0}", "Status: {0}", "Status: {0}"),
+ "Log.NoPortsToScan": ("No ports to scan.", "Brak portów do przeszukania.", "Keine Ports zum Durchsuchen."),
+ "Log.Searching": ("Searching for a power supply…", "Wyszukiwanie zasilacza…", "Suche nach einem Netzgerät…"),
+ "Log.NotFound": ("No KORAD power supply found.", "Nie znaleziono zasilacza KORAD.", "Kein KORAD-Netzgerät gefunden."),
+ "Log.Found": ("Found: {0} on {1} @ {2}", "Znaleziono: {0} na {1} @ {2}", "Gefunden: {0} an {1} @ {2}"),
+ "Log.ScanCancelled": ("Search cancelled.", "Wyszukiwanie przerwane.", "Suche abgebrochen."),
+ "Log.Model": ("Model {0}: range 0–{1} V, 0–{2} A.", "Model {0}: zakres 0–{1} V, 0–{2} A.", "Modell {0}: Bereich 0–{1} V, 0–{2} A."),
+ "Log.CommRestored": ("Communication restored.", "Komunikacja przywrócona.", "Kommunikation wiederhergestellt."),
+ "Log.PortLost": ("Lost connection to the port: {0}", "Utracono połączenie z portem: {0}", "Verbindung zum Port verloren: {0}"),
+ "Log.NoReply": ("Power supply not responding ({0}).", "Brak odpowiedzi zasilacza ({0}).", "Netzgerät antwortet nicht ({0})."),
+ "Log.Recalled": ("Memory M{0} recalled.", "Przywołano pamięć M{0}.", "Speicher M{0} abgerufen."),
+ "Log.Saved": ("Current setpoints saved to memory M{0}.", "Zapisano bieżące nastawy w pamięci M{0}.", "Aktuelle Sollwerte in Speicher M{0} gespeichert."),
+ "Log.Exported": ("Saved {0} samples to {1}.", "Zapisano {0} próbek do {1}.", "{0} Messwerte in {1} gespeichert."),
+ "Err.NoResponse": ("No response from the device.", "Brak odpowiedzi urządzenia.", "Keine Antwort vom Gerät."),
+ "Err.Send": ("Failed to send {0}", "Nie udało się wysłać {0}", "Senden von {0} fehlgeschlagen"),
+ "Err.ReadSetpoints": ("Failed to read setpoints: {0}", "Nie udało się odczytać nastaw: {0}", "Sollwerte konnten nicht gelesen werden: {0}"),
+ "Err.SetVoltage": ("Failed to set the voltage", "Nie udało się ustawić napięcia", "Spannung konnte nicht gesetzt werden"),
+ "Err.SetCurrent": ("Failed to set the current", "Nie udało się ustawić prądu", "Strom konnte nicht gesetzt werden"),
+ "Err.OutputOn": ("Failed to switch the output on", "Nie udało się włączyć wyjścia", "Ausgang konnte nicht eingeschaltet werden"),
+ "Err.OutputOff": ("Failed to switch the output off", "Nie udało się wyłączyć wyjścia", "Ausgang konnte nicht ausgeschaltet werden"),
+ "Err.Recall": ("Failed to recall the memory", "Nie udało się przywołać pamięci", "Speicher konnte nicht abgerufen werden"),
+ "Err.Save": ("Failed to save the memory", "Nie udało się zapisać pamięci", "Speicher konnte nicht gespeichert werden"),
+ "Err.NoData": ("No data to export.", "Brak danych do eksportu.", "Keine Daten zum Exportieren."),
+ # ---- serial options
+ "Parity.None": ("None", "Brak", "Keine"),
+ "Parity.Even": ("Even", "Parzysta", "Gerade"),
+ "Parity.Odd": ("Odd", "Nieparzysta", "Ungerade"),
+ "Parity.Mark": ("Mark", "Mark", "Mark"),
+ "Parity.Space": ("Space", "Space", "Space"),
+ "Stop.One": ("1", "1", "1"),
+ "Stop.OneHalf": ("1.5", "1,5", "1,5"),
+ "Stop.Two": ("2", "2", "2"),
+ "Hs.None": ("None", "Brak", "Keine"),
+ "Hs.Rts": ("Hardware (RTS/CTS)", "Sprzętowa (RTS/CTS)", "Hardware (RTS/CTS)"),
+ "Hs.Xon": ("Software (XON/XOFF)", "Programowa (XON/XOFF)", "Software (XON/XOFF)"),
+ "Hs.Both": ("RTS/CTS + XON/XOFF", "RTS/CTS + XON/XOFF", "RTS/CTS + XON/XOFF"),
+ # ---- communication settings
+ "Comm.ConnectedNote": ("The power supply is connected. Disconnect it to change the communication parameters.", "Zasilacz jest połączony. Rozłącz go, aby zmienić parametry komunikacji.", "Das Netzgerät ist verbunden. Trennen Sie es, um die Kommunikationsparameter zu ändern."),
+ "Comm.Port": ("PORT", "PORT", "PORT"),
+ "Comm.SerialPort": ("Serial port", "Port szeregowy", "Serieller Port"),
+ "Comm.NoPorts": ("(no ports)", "(brak portów)", "(keine Ports)"),
+ "Comm.RefreshTip": ("Refresh the port list", "Odśwież listę portów", "Portliste aktualisieren"),
+ "Comm.ManualPort": ("Manual port", "Port ręcznie", "Port manuell"),
+ "Comm.ManualPlaceholder": ("e.g. COM7, /dev/pts/3", "np. COM7, /dev/pts/3", "z. B. COM7, /dev/pts/3"),
+ "Comm.Add": ("Add", "Dodaj", "Hinzufügen"),
+ "Comm.Detection": ("Detection", "Wykrywanie", "Erkennung"),
+ "Comm.Scan": ("Find power supply", "Wyszukaj zasilacz", "Netzgerät suchen"),
+ "Comm.ScanTip": ("Query all ports with *IDN? and select the power supply found", "Odpytaj wszystkie porty komendą *IDN? i wybierz znaleziony zasilacz", "Alle Ports mit *IDN? abfragen und das gefundene Netzgerät auswählen"),
+ "Comm.StopScan": ("Stop", "Przerwij", "Abbrechen"),
+ "Comm.RestoreDefaults": ("Restore defaults", "Przywróć domyślne", "Standardwerte"),
+ "Comm.DefaultsTip": ("9600 bd, 8N1, no flow control, timeout 500 ms, delay 50 ms", "9600 bd, 8N1, bez kontroli przepływu, timeout 500 ms, przerwa 50 ms", "9600 Bd, 8N1, keine Flusssteuerung, Timeout 500 ms, Pause 50 ms"),
+ "Comm.LineParams": ("LINE PARAMETERS", "PARAMETRY ŁĄCZA", "LEITUNGSPARAMETER"),
+ "Comm.Baud": ("Baud rate [bd]", "Prędkość [bd]", "Baudrate [Bd]"),
+ "Comm.DataBits": ("Data bits", "Bity danych", "Datenbits"),
+ "Comm.Parity": ("Parity", "Parzystość", "Parität"),
+ "Comm.StopBits": ("Stop bits", "Bity stopu", "Stoppbits"),
+ "Comm.Handshake": ("Flow control", "Kontrola przepływu", "Flusssteuerung"),
+ "Comm.Lines": ("Control lines", "Linie sterujące", "Steuerleitungen"),
+ "Comm.Protocol": ("PROTOCOL", "PROTOKÓŁ", "PROTOKOLL"),
+ "Comm.Timeout": ("Timeout [ms]", "Timeout [ms]", "Timeout [ms]"),
+ "Comm.TimeoutTip": ("Maximum time to wait for the power supply to answer", "Maksymalny czas oczekiwania na odpowiedź zasilacza", "Maximale Wartezeit auf die Antwort des Netzgeräts"),
+ "Comm.Delay": ("Delay [ms]", "Przerwa [ms]", "Pause [ms]"),
+ "Comm.DelayTip": ("Minimum gap between commands (the KORAD protocol has no line terminator)", "Minimalny odstęp między komendami (protokół KORAD nie ma znaku końca linii)", "Mindestabstand zwischen Befehlen (das KORAD-Protokoll hat kein Zeilenende-Zeichen)"),
+ # ---- settings window
+ "Set.Title": ("Settings", "Ustawienia", "Einstellungen"),
+ "Set.Save": ("Save", "Zapisz", "Speichern"),
+ "Set.Cancel": ("Cancel", "Anuluj", "Abbrechen"),
+ "Set.TabGeneral": ("General", "Ogólne", "Allgemein"),
+ "Set.TabComm": ("Communication", "Komunikacja", "Kommunikation"),
+ "Set.Appearance": ("APPEARANCE", "WYGLĄD", "DARSTELLUNG"),
+ "Set.Language": ("Language", "Język", "Sprache"),
+ "Set.LanguageSection": ("LANGUAGE", "JĘZYK", "SPRACHE"),
+ "Set.LanguageNote": ("The change is visible immediately; messages already in the log keep their language.", "Zmiana jest widoczna od razu; wpisy już zapisane w dzienniku zachowują swój język.", "Die Änderung ist sofort sichtbar; bereits protokollierte Meldungen behalten ihre Sprache."),
+ "Set.Theme": ("Theme", "Motyw", "Design"),
+ "Set.SettingsFile": ("SETTINGS FILE", "PLIK USTAWIEŃ", "EINSTELLUNGSDATEI"),
+ "Set.SettingsFileNote": ("Settings are written when you click “Save” and when the program closes (chart options, log state).", "Ustawienia są zapisywane po kliknięciu „Zapisz” oraz przy zamykaniu programu (nastawy wykresu, stan dziennika).", "Die Einstellungen werden beim Klick auf „Speichern“ und beim Beenden des Programms gespeichert (Diagrammoptionen, Protokollstatus)."),
+ "Theme.Light": ("Light", "Jasny", "Hell"),
+ "Theme.Dark": ("Dark", "Ciemny", "Dunkel"),
+ # ---- control panel
+ "Panel.Voltage": ("VOLTAGE", "NAPIĘCIE", "SPANNUNG"),
+ "Panel.Current": ("CURRENT", "PRĄD", "STROM"),
+ "Panel.Setpoint": ("SETPOINT", "NASTAWA", "SOLLWERT"),
+ "Panel.Reading": ("READING", "ODCZYT", "ISTWERT"),
+ "Panel.VoltageTip": ("Voltage setpoint [V] (Enter = set)", "Zadane napięcie [V] (Enter = ustaw)", "Sollspannung [V] (Enter = setzen)"),
+ "Panel.CurrentTip": ("Current limit [A] (Enter = set)", "Ograniczenie prądu [A] (Enter = ustaw)", "Strombegrenzung [A] (Enter = setzen)"),
+ "Panel.Apply": ("Set", "Ustaw", "Setzen"),
+ "Panel.ModeTip": ("CV – constant voltage, CC – current limiting", "CV – stabilizacja napięcia, CC – ograniczenie prądu", "CV – Konstantspannung, CC – Strombegrenzung"),
+ "Panel.Output": ("OUTPUT", "WYJŚCIE", "AUSGANG"),
+ "Panel.Protection": ("PROTECTION", "ZABEZPIECZENIA", "SCHUTZ"),
+ "Panel.OvpTip": ("Over-voltage protection (the state is not read back from the supply)", "Zabezpieczenie nadnapięciowe (stan nie jest odczytywany z zasilacza)", "Überspannungsschutz (Zustand wird nicht vom Netzgerät zurückgelesen)"),
+ "Panel.OcpTip": ("Over-current protection (the state is not read back from the supply)", "Zabezpieczenie nadprądowe (stan nie jest odczytywany z zasilacza)", "Überstromschutz (Zustand wird nicht vom Netzgerät zurückgelesen)"),
+ "Panel.BeepTip": ("Beeper", "Sygnał dźwiękowy", "Signalton"),
+ "Panel.Memories": ("MEMORIES", "PAMIĘCI", "SPEICHER"),
+ "Panel.Recall": ("Recall", "Przywołaj", "Abrufen"),
+ "Panel.Store": ("Save", "Zapisz", "Speichern"),
+ "Panel.StoreTip": ("Save the current setpoints to this memory", "Zapisz bieżące nastawy w tej pamięci", "Aktuelle Sollwerte in diesem Speicher ablegen"),
+ "Chart.Title": ("CHART", "WYKRES", "DIAGRAMM"),
+ "Chart.Window": ("Window", "Okno", "Zeitfenster"),
+ "Chart.Refresh": ("Refresh [ms]", "Odświeżanie [ms]", "Aktualisierung [ms]"),
+ "Chart.AutoScale": ("Auto scale", "Autoskala", "Autoskalierung"),
+ "Chart.Export": ("Export CSV", "Eksport CSV", "CSV-Export"),
+ "Chart.ExportTitle": ("Export measurements", "Eksport pomiarów", "Messwerte exportieren"),
+ "Chart.LegendV": ("Voltage [V] — left scale", "Napięcie [V] — skala lewa", "Spannung [V] — linke Skala"),
+ "Chart.LegendA": ("Current [A] — right scale", "Prąd [A] — skala prawa", "Strom [A] — rechte Skala"),
+ "Chart.LegendCC": ("CC mode", "Tryb CC", "CC-Modus"),
+ "Chart.Samples": ("{0} samples", "{0} próbek", "{0} Messwerte"),
+}
+
+HEADER = '''<!-- GENERATED by tools/gen_lang.py — edit the table there, not this file. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="using:System">
+'''
+out = Path(__file__).resolve().parent.parent / "src/KoradPanel.App/Lang"
+out.mkdir(parents=True, exist_ok=True)
+for i, code in enumerate(["en", "pl", "de"]):
+    lines = [HEADER]
+    for k, v in T.items():
+        lines.append(f'  <sys:String x:Key="{k}">{escape(v[i])}</sys:String>\n')
+    lines.append("</ResourceDictionary>\n")
+    (out / f"{code}.axaml").write_text("".join(lines), encoding="utf-8")
+print(f"{len(T)} keys x 3 languages -> {out}")

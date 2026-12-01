@@ -51,7 +51,7 @@ public sealed class KoradSerialTransport : IDisposable
     {
         ArgumentNullException.ThrowIfNull(settings);
         if (string.IsNullOrWhiteSpace(settings.PortName))
-            throw new ArgumentException("Nie wybrano portu szeregowego.", nameof(settings));
+            throw new ArgumentException("No serial port selected.", nameof(settings));
 
         Close();
         Settings = settings.Clone();
@@ -109,7 +109,7 @@ public sealed class KoradSerialTransport : IDisposable
     }
 
     private SerialPort RequirePort() =>
-        _port is { IsOpen: true } p ? p : throw new InvalidOperationException("Port szeregowy nie jest otwarty.");
+        _port is { IsOpen: true } p ? p : throw new InvalidOperationException("Serial port is not open.");
 
     private void WriteCore(string command, bool background)
     {
@@ -151,7 +151,7 @@ public sealed class KoradSerialTransport : IDisposable
             }
             else if (total.ElapsedMilliseconds >= Settings.ReadTimeoutMs)
             {
-                throw new TimeoutException($"Brak odpowiedzi urządzenia w ciągu {Settings.ReadTimeoutMs} ms.");
+                throw new TimeoutException($"No response from the device within {Settings.ReadTimeoutMs} ms.");
             }
 
             Thread.Sleep(2);

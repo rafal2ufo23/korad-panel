@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using KoradPanel.App.Services;
 using KoradPanel.App.ViewModels;
 
 namespace KoradPanel.App.Views;
@@ -25,7 +26,7 @@ public partial class ControlPanelView : UserControl
         if (top is null) return null;
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Eksport pomiarów",
+            Title = Loc.T("Chart.ExportTitle"),
             SuggestedFileName = suggestedName,
             DefaultExtension = "csv",
             FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],

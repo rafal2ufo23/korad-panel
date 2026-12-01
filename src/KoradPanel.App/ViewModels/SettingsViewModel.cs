@@ -13,6 +13,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
 {
     private readonly MainWindowViewModel _main;
     private readonly AppTheme _originalTheme;
+    private readonly string _originalLanguage;
     private readonly SerialConnectionSettings _originalSerial;
     private bool _closed;
 
@@ -20,6 +21,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
     {
         _main = main;
         _originalTheme = main.Theme;
+        _originalLanguage = main.Language;
+        _selectedLanguage = Loc.Languages.FirstOrDefault(l => l.Code == main.Language) ?? Loc.Languages[0];
         _originalSerial = main.Connection.BuildSettings();
         _selectedTheme = ThemeOptions.First(o => o.Value == main.Theme);
     }
@@ -32,18 +35,26 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     public IReadOnlyList<Option<AppTheme>> ThemeOptions { get; } =
     [
-        new(AppTheme.Light, "Jasny"),
-        new(AppTheme.Dark, "Ciemny"),
+        Option<AppTheme>.Localized(AppTheme.Light, "Theme.Light"),
+        Option<AppTheme>.Localized(AppTheme.Dark, "Theme.Dark"),
     ];
 
     [ObservableProperty] private Option<AppTheme> _selectedTheme;
 
     partial void OnSelectedThemeChanged(Option<AppTheme> value) => ThemeService.Apply(value.Value);
 
+    public IReadOnlyList<LanguageInfo> Languages => Loc.Languages;
+
+    [ObservableProperty] private LanguageInfo _selectedLanguage;
+
+    /// <summary>Live preview; reverted on cancel.</summary>
+    partial void OnSelectedLanguageChanged(LanguageInfo value) => Loc.SetLanguage(value.Code);
+
     [RelayCommand]
     private void Save()
     {
         _main.Theme = SelectedTheme.Value;
+        _main.Language = SelectedLanguage.Code;
         _main.SaveSettings();
         _closed = true;
         CloseRequested?.Invoke(this, EventArgs.Empty);
@@ -62,6 +73,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         if (_closed) return;
         _closed = true;
         ThemeService.Apply(_originalTheme);
+        Loc.SetLanguage(_originalLanguage);
         if (Connection.CanEditSettings) Connection.ApplySettings(_originalSerial);
     }
 }

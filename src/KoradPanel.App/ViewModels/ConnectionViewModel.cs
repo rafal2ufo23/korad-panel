@@ -3,6 +3,7 @@ using System.IO.Ports;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using KoradPanel.App.Services;
 using KoradPanel.Core.Protocol;
 using KoradPanel.Core.Serial;
 
@@ -14,6 +15,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
     private readonly LogSink _log;
     private readonly DispatcherTimer _portWatcher;
     private CancellationTokenSource? _scanCts;
+    private readonly HashSet<string> _manualPorts = [];
 
     public ConnectionViewModel(SerialConnectionSettings initial, LogSink log)
     {
@@ -35,6 +37,12 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
             if (!IsConnected && !IsBusy) RefreshPorts(quiet: true);
         });
         _portWatcher.Start();
+
+        Loc.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ConnectButtonText));
+            OnPropertyChanged(nameof(StatusText));
+        };
     }
 
     public KoradSerialTransport Transport { get; }
@@ -50,26 +58,26 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 
     public IReadOnlyList<Option<Parity>> ParityOptions { get; } =
     [
-        new(Parity.None, "Brak (None)"),
-        new(Parity.Even, "Parzysta (Even)"),
-        new(Parity.Odd, "Nieparzysta (Odd)"),
-        new(Parity.Mark, "Mark"),
-        new(Parity.Space, "Space"),
+        Option<Parity>.Localized(Parity.None, "Parity.None"),
+        Option<Parity>.Localized(Parity.Even, "Parity.Even"),
+        Option<Parity>.Localized(Parity.Odd, "Parity.Odd"),
+        Option<Parity>.Localized(Parity.Mark, "Parity.Mark"),
+        Option<Parity>.Localized(Parity.Space, "Parity.Space"),
     ];
 
     public IReadOnlyList<Option<StopBits>> StopBitsOptions { get; } =
     [
-        new(StopBits.One, "1"),
-        new(StopBits.OnePointFive, "1,5"),
-        new(StopBits.Two, "2"),
+        Option<StopBits>.Localized(StopBits.One, "Stop.One"),
+        Option<StopBits>.Localized(StopBits.OnePointFive, "Stop.OneHalf"),
+        Option<StopBits>.Localized(StopBits.Two, "Stop.Two"),
     ];
 
     public IReadOnlyList<Option<Handshake>> HandshakeOptions { get; } =
     [
-        new(Handshake.None, "Brak"),
-        new(Handshake.RequestToSend, "Sprzętowa (RTS/CTS)"),
-        new(Handshake.XOnXOff, "Programowa (XON/XOFF)"),
-        new(Handshake.RequestToSendXOnXOff, "RTS/CTS + XON/XOFF"),
+        Option<Handshake>.Localized(Handshake.None, "Hs.None"),
+        Option<Handshake>.Localized(Handshake.RequestToSend, "Hs.Rts"),
+        Option<Handshake>.Localized(Handshake.XOnXOff, "Hs.Xon"),
+        Option<Handshake>.Localized(Handshake.RequestToSendXOnXOff, "Hs.Both"),
     ];
 
     // ---------- parameters ----------
@@ -110,11 +118,11 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string? _busyText;
 
     public bool CanEditSettings => !IsConnected && !IsBusy;
-    public string ConnectButtonText => IsConnected ? "Rozłącz" : "Połącz";
+    public string ConnectButtonText => Loc.T(IsConnected ? "Conn.Disconnect" : "Conn.Connect");
 
     public string StatusText => IsConnected
-        ? (DeviceIdentity ?? "Urządzenie nie odpowiada")
-        : SelectedPort is null ? "Rozłączono — wybierz port w ustawieniach" : "Rozłączono";
+        ? (DeviceIdentity ?? Loc.T("Conn.NoResponse"))
+        : Loc.T(SelectedPort is null ? "Conn.DisconnectedSelectPort" : "Conn.Disconnected");
 
     public string StatusDetails => IsConnected
         ? Transport.Settings.ToString()
@@ -153,7 +161,8 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         var existing = Ports.FirstOrDefault(p => p.PortName == name);
         if (existing is null)
         {
-            existing = new SerialPortInfo(name, "wpisany ręcznie");
+            existing = new SerialPortInfo(name, Loc.T("Conn.ManualPort"));
+            _manualPorts.Add(name);
             Ports.Add(existing);
         }
         SelectedPort = existing;
@@ -169,7 +178,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
     private void RefreshPorts(bool quiet)
     {
         var current = SerialPortEnumerator.GetPorts().ToList();
-        current.AddRange(Ports.Where(p => p.Description == "wpisany ręcznie" && current.All(c => c.PortName != p.PortName)));
+        current.AddRange(Ports.Where(p => _manualPorts.Contains(p.PortName) && current.All(c => c.PortName != p.PortName)));
         var changed = current.Count != Ports.Count || current.Where((p, i) => !p.Equals(Ports[i])).Any();
         if (!changed) return;
 
@@ -183,8 +192,8 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 
         if (!quiet || changed)
             _log(LogKind.Info, Ports.Count == 0
-                ? "Nie znaleziono portów szeregowych."
-                : $"Porty: {string.Join(", ", Ports.Select(p => p.PortName))}");
+                ? Loc.T("Log.NoPorts")
+                : Loc.F("Log.Ports", string.Join(", ", Ports.Select(p => p.PortName))));
     }
 
     private bool CanConnect() => !IsBusy && (IsConnected || SelectedPort is not null);
@@ -200,22 +209,22 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 
         var settings = BuildSettings();
         IsBusy = true;
-        BusyText = "Łączenie…";
+        BusyText = Loc.T("Conn.Connecting");
         try
         {
             await Task.Run(() => Transport.Open(settings));
             IsConnected = true;
-            _log(LogKind.Info, $"Otwarto port {settings}.");
+            _log(LogKind.Info, Loc.F("Log.PortOpened", settings));
 
             try
             {
                 DeviceIdentity = await PowerSupply.GetIdentityAsync();
-                _log(LogKind.Info, $"Urządzenie: {DeviceIdentity}");
+                _log(LogKind.Info, Loc.F("Log.Device", DeviceIdentity));
             }
             catch (TimeoutException)
             {
                 DeviceIdentity = null;
-                _log(LogKind.Error, "Port otwarty, ale urządzenie nie odpowiada na *IDN? — sprawdź prędkość i kabel.");
+                _log(LogKind.Error, Loc.T("Log.NoIdn"));
             }
 
             ConnectionChanged?.Invoke(this, EventArgs.Empty);
@@ -224,11 +233,11 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         {
             Transport.Close();
             IsConnected = false;
-            _log(LogKind.Error, $"Nie można otworzyć {settings.PortName}: {ex.Message}");
+            _log(LogKind.Error, Loc.F("Log.OpenFailed", settings.PortName, Loc.Error(ex)));
             if (ex is UnauthorizedAccessException)
                 _log(LogKind.Info, OperatingSystem.IsLinux()
-                    ? "Wskazówka: port może być zajęty przez inny program albo brak uprawnień — dodaj użytkownika do grupy 'dialout' (sudo usermod -aG dialout $USER) i zaloguj się ponownie."
-                    : "Wskazówka: port jest prawdopodobnie zajęty przez inny program (np. oryginalne oprogramowanie KORAD).");
+                    ? Loc.T("Log.HintLinux")
+                    : Loc.T("Log.HintOther"));
         }
         finally
         {
@@ -243,7 +252,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         Transport.Close();
         IsConnected = false;
         DeviceIdentity = null;
-        _log(LogKind.Info, "Rozłączono.");
+        _log(LogKind.Info, Loc.T("Log.Disconnected"));
         ConnectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -256,11 +265,11 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         {
             DeviceIdentity = await PowerSupply.GetIdentityAsync();
             var status = await PowerSupply.GetStatusAsync();
-            _log(LogKind.Info, $"Status: {status}");
+            _log(LogKind.Info, Loc.F("Log.Status", status));
         }
         catch (Exception ex)
         {
-            _log(LogKind.Error, ex.Message);
+            _log(LogKind.Error, Loc.Error(ex));
         }
     }
 
@@ -273,7 +282,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         RefreshPorts(quiet: true);
         if (Ports.Count == 0)
         {
-            _log(LogKind.Error, "Brak portów do przeszukania.");
+            _log(LogKind.Error, Loc.T("Log.NoPortsToScan"));
             return;
         }
 
@@ -284,18 +293,18 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
             var rates = new[] { BaudRate }.Concat(BaudRates.Where(b => b != BaudRate).OrderByDescending(b => b == 9600)).ToArray();
             var template = BuildSettings();
             template.ReadTimeoutMs = Math.Min(template.ReadTimeoutMs, 300);
-            var progress = new Progress<string>(s => BusyText = $"Szukanie: {s}");
-            _log(LogKind.Info, "Wyszukiwanie zasilacza…");
+            var progress = new Progress<string>(s => BusyText = Loc.F("Conn.Searching", s));
+            _log(LogKind.Info, Loc.T("Log.Searching"));
 
             var found = await KoradDetector.ScanAsync(Ports.ToList(), template, rates, progress, _scanCts.Token);
             if (found.Count == 0)
             {
-                _log(LogKind.Error, "Nie znaleziono zasilacza KORAD.");
+                _log(LogKind.Error, Loc.T("Log.NotFound"));
                 return;
             }
 
             foreach (var d in found)
-                _log(LogKind.Info, $"Znaleziono: {d.Identity} na {d.Port.PortName} @ {d.BaudRate}");
+                _log(LogKind.Info, Loc.F("Log.Found", d.Identity, d.Port.PortName, d.BaudRate));
 
             var first = found[0];
             SelectedPort = Ports.FirstOrDefault(p => p.PortName == first.Port.PortName);
@@ -303,7 +312,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         }
         catch (OperationCanceledException)
         {
-            _log(LogKind.Info, "Wyszukiwanie przerwane.");
+            _log(LogKind.Info, Loc.T("Log.ScanCancelled"));
         }
         finally
         {

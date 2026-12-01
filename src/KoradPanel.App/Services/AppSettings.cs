@@ -7,6 +7,9 @@ public enum AppTheme { Light, Dark }
 public sealed class AppSettings
 {
     public AppTheme Theme { get; set; } = AppTheme.Light;
+
+    /// <summary>UI language code: en (default), pl, de.</summary>
+    public string Language { get; set; } = Loc.DefaultLanguage;
     public SerialConnectionSettings Serial { get; set; } = new();
     public bool AutoConnectOnStartup { get; set; }
 

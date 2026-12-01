@@ -24,5 +24,5 @@ public static class KoradCommands
     public static string Save(int memory) => $"SAV{ValidateMemory(memory)}";
 
     private static int ValidateMemory(int m) =>
-        m is >= 1 and <= 5 ? m : throw new ArgumentOutOfRangeException(nameof(m), "Numer pamięci musi być w zakresie 1–5.");
+        m is >= 1 and <= 5 ? m : throw new ArgumentOutOfRangeException(nameof(m), "Memory number must be in the range 1–5.");
 }
