@@ -41,8 +41,9 @@
   </UserControl.Styles>
 
   <DockPanel IsEnabled="{Binding IsActive}">
-    <!-- ===== Readouts + setpoints ===== -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,0,0,6">
+    <!-- ===== Readouts + setpoints =====
+         CanControl: locked while the programmed test runs (readouts stay visible) -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,0,0,6" IsEnabled="{Binding CanControl}">
       <!-- Voltage -->
       <Border Grid.Column="0" Classes="card">
         <StackPanel Spacing="12">
@@ -137,7 +138,7 @@
 
     <!-- ===== Output / protections / memories =====
          Same two-column grid as the voltage/current row, so OUTPUT is as wide as VOLTAGE. -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,0,0,6">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,0,0,6" IsEnabled="{Binding CanControl}">
       <!-- Output -->
       <Border Grid.Column="0" Classes="card">
         <StackPanel Spacing="12">
@@ -183,13 +184,14 @@
         <Border Grid.Column="0" Classes="card">
           <StackPanel Spacing="10">
             <TextBlock Classes="section" Text="{DynamicResource Panel.Protection}" />
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <!-- wraps when the panel is narrow (e.g. with the programmed test panel open) -->
+            <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
               <ToggleButton Classes="prot" Content="OVP" IsChecked="{Binding OvpOn}"
                             ToolTip.Tip="{DynamicResource Panel.OvpTip}" />
               <ToggleButton Classes="prot" Content="OCP" IsChecked="{Binding OcpOn}"
                             ToolTip.Tip="{DynamicResource Panel.OcpTip}" />
               <ToggleButton Classes="prot" Content="BEEP" IsChecked="{Binding BeepOn}" ToolTip.Tip="{DynamicResource Panel.BeepTip}" />
-            </StackPanel>
+            </WrapPanel>
           </StackPanel>
         </Border>
 

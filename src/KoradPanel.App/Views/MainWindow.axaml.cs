@@ -25,6 +25,21 @@ public partial class MainWindow : Window
         };
     }
 
+    private bool _closeConfirmed;
+
+    /// <summary>Asks about unsaved programmed-test changes before the window closes.</summary>
+    protected override async void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        if (_closeConfirmed || e.Cancel || DataContext is not MainWindowViewModel vm || !vm.Program.IsDirty) return;
+        e.Cancel = true;
+        if (await vm.Program.ConfirmUnsavedAsync())
+        {
+            _closeConfirmed = true;
+            Close();
+        }
+    }
+
     private async void OnSettingsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm) return;

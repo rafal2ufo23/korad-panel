@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:KoradPanel.App.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="700"
+             x:Class="KoradPanel.App.Views.ProgramTestView"
+             x:DataType="vm:ProgramTestViewModel"
+             x:Name="Root">
+  <UserControl.Styles>
+    <!-- table rows -->
+    <Style Selector="Border.step">
+      <Setter Property="Padding" Value="2,3" />
+      <Setter Property="CornerRadius" Value="{StaticResource AppCornerRadius}" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.step:pointerover">
+      <Setter Property="Background" Value="{DynamicResource DisplayBrush}" />
+    </Style>
+    <!-- step being executed -->
+    <Style Selector="Border.step.active">
+      <Setter Property="Background" Value="{DynamicResource ProgramActiveStepBrush}" />
+    </Style>
+    <!-- disabled step: greyed out -->
+    <Style Selector="Border.step.off Grid.cells">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Border.handle">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="SizeNorthSouth" />
+    </Style>
+    <Style Selector="Border.handle Path">
+      <Setter Property="Stroke" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Border.handle:pointerover Path">
+      <Setter Property="Stroke" Value="{DynamicResource SectionBrush}" />
+    </Style>
+    <Style Selector="NumericUpDown.cell">
+      <Setter Property="ShowButtonSpinner" Value="False" />
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+      <Setter Property="MinWidth" Value="0" />
+    </Style>
+    <Style Selector="Button.remove">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Button.remove:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBlock.colhead">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Classes="card">
+    <DockPanel>
+      <!-- title + table editing -->
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+          <Button Classes="compact" Content="{DynamicResource Prog.AddStep}"
+                  Command="{Binding AddStepCommand}" IsEnabled="{Binding CanEdit}" />
+          <Button Classes="compact" Content="{DynamicResource Prog.Clear}"
+                  Command="{Binding ClearCommand}" ToolTip.Tip="{DynamicResource Prog.ClearTip}" />
+        </StackPanel>
+        <TextBlock Classes="section" Text="{DynamicResource Prog.Title}" />
+      </DockPanel>
+
+      <!-- program file -->
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding CanEdit}">
+          <Button Classes="compact" Content="{DynamicResource Prog.Open}" Command="{Binding OpenCommand}" />
+          <Button Classes="compact" Content="{DynamicResource Prog.Save}" Command="{Binding SaveCommand}" />
+          <Button Classes="compact" Content="{DynamicResource Prog.SaveAs}" Command="{Binding SaveAsCommand}" />
+        </StackPanel>
+        <TextBlock Classes="muted" Text="{Binding FileTitle}" TextTrimming="CharacterEllipsis"
+                   ToolTip.Tip="{Binding FilePath}" />
+      </DockPanel>
+
+      <!-- footer: repetitions, status, start/stop -->
+      <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+        <Grid ColumnDefinitions="Auto,130" ColumnSpacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource Prog.Repetitions}" />
+          <NumericUpDown Grid.Column="1" Value="{Binding Repetitions}" Minimum="1" Maximum="100" Increment="1"
+                         FormatString="0" IsEnabled="{Binding CanEdit}"
+                         ToolTip.Tip="{DynamicResource Prog.RepetitionsTip}" />
+        </Grid>
+        <!-- overall progress of the run (%), only while the test runs -->
+        <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Height="18" IsVisible="{Binding IsRunning}"
+                     ShowProgressText="True" ProgressTextFormat="{}{1:0}%" />
+        <TextBlock Classes="muted" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+        <Button Classes="wide" Classes.accent="{Binding !IsRunning}" Classes.danger="{Binding IsRunning}" MinHeight="36" FontWeight="Bold"
+                Content="{Binding StartStopText}" Command="{Binding StartStopCommand}" />
+      </StackPanel>
+
+      <!-- column headers (same columns as the rows) -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="22,30,*,*,*,28" ColumnSpacing="4" Margin="2,0,2,4">
+        <TextBlock Grid.Column="2" Classes="colhead" Text="{DynamicResource Prog.ColVoltage}" />
+        <TextBlock Grid.Column="3" Classes="colhead" Text="{DynamicResource Prog.ColCurrent}" />
+        <TextBlock Grid.Column="4" Classes="colhead" Text="{DynamicResource Prog.ColTime}" />
+      </Grid>
+      <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,0,0,4" />
+
+      <!-- steps: order = position; drag the handle to reorder -->
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- while dragging, the pointer is captured by the list (row containers are recreated on move) -->
+        <ItemsControl x:Name="StepsList" ItemsSource="{Binding Steps}"
+                      PointerMoved="OnListMoved" PointerReleased="OnListReleased" PointerCaptureLost="OnListCaptureLost">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ProgramStepViewModel">
+              <Border Classes="step" Classes.active="{Binding IsActive}" Classes.off="{Binding !Enabled}">
+                <Grid ColumnDefinitions="22,30,*" ColumnSpacing="4">
+                  <Border Classes="handle" ToolTip.Tip="{DynamicResource Prog.DragTip}"
+                          IsEnabled="{Binding #Root.((vm:ProgramTestViewModel)DataContext).CanEdit}"
+                          PointerPressed="OnHandlePressed">
+                    <Path Data="M0,0 H10 M0,4 H10 M0,8 H10" StrokeThickness="1.5"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <CheckBox Grid.Column="1" IsChecked="{Binding Enabled}" HorizontalAlignment="Center"
+                            ToolTip.Tip="{DynamicResource Prog.EnabledTip}"
+                            IsEnabled="{Binding #Root.((vm:ProgramTestViewModel)DataContext).CanEdit}" />
+                  <Grid Grid.Column="2" Classes="cells" ColumnDefinitions="*,*,*,28" ColumnSpacing="4"
+                        IsEnabled="{Binding #Root.((vm:ProgramTestViewModel)DataContext).CanEdit}">
+                    <NumericUpDown Classes="cell" Value="{Binding Voltage}" Minimum="0"
+                                   Maximum="{Binding #Root.((vm:ProgramTestViewModel)DataContext).MaxVoltage}"
+                                   Increment="0.1" FormatString="0.00" />
+                    <NumericUpDown Grid.Column="1" Classes="cell" Value="{Binding Current}" Minimum="0"
+                                   Maximum="{Binding #Root.((vm:ProgramTestViewModel)DataContext).MaxCurrent}"
+                                   Increment="0.01" FormatString="0.000" />
+                    <NumericUpDown Grid.Column="2" Classes="cell" Value="{Binding Seconds}" Minimum="0.1" Maximum="86400"
+                                   Increment="1" FormatString="0.0" ToolTip.Tip="{DynamicResource Prog.TimeTip}" />
+                    <Button Grid.Column="3" Classes="remove" Content="✕" ToolTip.Tip="{DynamicResource Prog.RemoveTip}"
+                            Command="{Binding #Root.((vm:ProgramTestViewModel)DataContext).RemoveStepCommand}"
+                            CommandParameter="{Binding}" />
+                  </Grid>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</UserControl>

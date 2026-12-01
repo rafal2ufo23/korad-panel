@@ -4,6 +4,15 @@ namespace KoradPanel.App.Services;
 
 public enum AppTheme { Light, Dark }
 
+/// <summary>One step of the programmed test.</summary>
+public sealed class ProgramStepData
+{
+    public bool Enabled { get; set; } = true;
+    public double Voltage { get; set; }
+    public double Current { get; set; }
+    public double Seconds { get; set; } = 1;
+}
+
 public sealed class AppSettings
 {
     public AppTheme Theme { get; set; } = AppTheme.Light;
@@ -24,6 +33,9 @@ public sealed class AppSettings
 
     /// <summary>Learned M1–M5 contents per device (see <see cref="MemoryStore"/>).</summary>
     public Dictionary<string, MemorySlot?[]> Memories { get; set; } = new();
+
+    /// <summary>Visibility of the programmed test panel (the steps are saved to program files, not here).</summary>
+    public bool ShowProgramPanel { get; set; }
 
     /// <summary>Whether the communication log panel is expanded.</summary>
     public bool LogExpanded { get; set; }

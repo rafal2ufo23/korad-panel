@@ -103,6 +103,8 @@
           <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#AEB4BD" />
           <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#AEB4BD" />
           <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" Color="#D3D7DD" />
+          <!-- programmed test: row of the step being executed -->
+          <SolidColorBrush x:Key="ProgramActiveStepBrush" Color="#C9EED3" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="AppBackgroundBrush" Color="#18191B" />
@@ -186,6 +188,8 @@
           <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#4A4D53" />
           <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#4A4D53" />
           <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" Color="#36383C" />
+          <!-- programmed test: row of the step being executed -->
+          <SolidColorBrush x:Key="ProgramActiveStepBrush" Color="#1F4A2A" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>

@@ -26,6 +26,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Connection.ConnectionChanged += (_, _) => SaveSettings();
         ControlPanel = new ControlPanelViewModel(Connection, AddLog, _settings.PollIntervalMs, _settings.ChartWindowSeconds,
             new MemoryStore(_settings, () => _settingsService.Save(_settings)), _settings.ChartAutoScale);
+        Program = new ProgramTestViewModel(ControlPanel, Connection, AddLog);
+        _showProgramPanel = _settings.ShowProgramPanel;
         ControlPanel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ControlPanelViewModel.ChartAutoScale)) SaveSettings();
@@ -40,6 +42,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public string Language { get; set; } = Loc.DefaultLanguage;
     public string SettingsFilePath => _settingsService.FilePath;
     public ControlPanelViewModel ControlPanel { get; }
+    public ProgramTestViewModel Program { get; }
+
+    [ObservableProperty] private bool _showProgramPanel;   // hidden by default, saved in settings
+
+    partial void OnShowProgramPanelChanged(bool value) => SaveSettings();
 
     public ObservableCollection<LogEntry> Log { get; } = [];
 
@@ -70,6 +77,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _settings.Serial = Connection.BuildSettings();
         _settings.PollIntervalMs = ControlPanel.PollIntervalMs ?? _settings.PollIntervalMs;
         _settings.LogExpanded = LogExpanded;
+        _settings.ShowProgramPanel = ShowProgramPanel;
         _settings.ChartAutoScale = ControlPanel.ChartAutoScale;
         _settings.ChartWindowSeconds = ControlPanel.SelectedChartWindow.Value;
         _settingsService.Save(_settings);
@@ -77,6 +85,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public void Shutdown()
     {
+        Program.Stop();
         SaveSettings();
         ControlPanel.Dispose();
         Connection.Dispose();

@@ -30,6 +30,8 @@
               <TextBlock Text="{DynamicResource Top.Settings}" />
             </StackPanel>
           </Button>
+          <ToggleButton MinWidth="120" HorizontalContentAlignment="Center" IsChecked="{Binding ShowProgramPanel}"
+                        Content="{DynamicResource Prog.Toggle}" ToolTip.Tip="{DynamicResource Prog.ToggleTip}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
           <TextBlock Text="KORAD Panel" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
@@ -48,10 +50,14 @@
 
     <Grid Margin="6">
       <!-- Right column: control panel + collapsible communication log -->
-      <Grid RowDefinitions="*,Auto" RowSpacing="6">
+      <Grid RowDefinitions="*,Auto" ColumnDefinitions="*,Auto" RowSpacing="6">
         <views:ControlPanelView Grid.Row="0" DataContext="{Binding ControlPanel}" ClipToBounds="True" />
+        <!-- programmed test (toggle in the top bar) -->
+        <Panel Grid.Row="0" Grid.Column="1" Width="380" Margin="6,0,0,0" IsVisible="{Binding ShowProgramPanel}">
+          <views:ProgramTestView DataContext="{Binding Program}" />
+        </Panel>
 
-        <Expander Grid.Row="1" IsExpanded="{Binding LogExpanded}" HorizontalAlignment="Stretch">
+        <Expander Grid.Row="1" Grid.ColumnSpan="2" IsExpanded="{Binding LogExpanded}" HorizontalAlignment="Stretch">
           <Expander.Header>
             <TextBlock Classes="section" Text="{DynamicResource Log.Title}" />
           </Expander.Header>

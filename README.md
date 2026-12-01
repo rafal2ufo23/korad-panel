@@ -45,6 +45,12 @@ dotnet publish src/KoradPanel.App -c Release -r osx-arm64 --self-contained -p:Pu
   (recall/save). The setpoint range is derived from the model (e.g. KA3005P → 31 V / 5.1 A).
 * **Chart** – voltage (left scale) and current (right scale) on one plot, constant-current (CC)
   periods highlighted, time window 30 s – 1 h, configurable polling period, CSV export.
+* **Programmed test** (*Program* button at the right end of the top bar) – list of steps (voltage, current, time) run
+  in table order and repeated 1–100 times; steps can be disabled with a check box (greyed out) and
+  reordered by dragging the ≡ handle, the running step is highlighted green. *Start* sets the first
+  step and switches the output on, *Stop* or the end of the program switches it off. Programs are
+  saved to / opened from `*.kprog` files (JSON); *Clear* deletes all steps after a confirmation and
+  unsaved changes are offered for saving when the application closes.
 * **Communication log** with TX/RX frame view (cyclic polling hidden by default).
 * Numbers always use a dot as the decimal separator, regardless of the OS regional settings.
 

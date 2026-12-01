@@ -128,6 +128,53 @@
   <sys:String x:Key="Panel.Recall">Recall</sys:String>
   <sys:String x:Key="Panel.Store">Save</sys:String>
   <sys:String x:Key="Panel.StoreTip">Save the current setpoints to this memory</sys:String>
+  <sys:String x:Key="Prog.Toggle">Program</sys:String>
+  <sys:String x:Key="Prog.ToggleTip">Show or hide the program panel</sys:String>
+  <sys:String x:Key="Prog.Title">PROGRAM</sys:String>
+  <sys:String x:Key="Prog.AddStep">+ Add step</sys:String>
+  <sys:String x:Key="Prog.Clear">Clear</sys:String>
+  <sys:String x:Key="Prog.ClearTip">Delete all steps</sys:String>
+  <sys:String x:Key="Prog.ClearTitle">Clear the program</sys:String>
+  <sys:String x:Key="Prog.ClearConfirm">Delete all steps from the table?</sys:String>
+  <sys:String x:Key="Prog.Open">Open…</sys:String>
+  <sys:String x:Key="Prog.Save">Save</sys:String>
+  <sys:String x:Key="Prog.SaveAs">Save as…</sys:String>
+  <sys:String x:Key="Prog.OpenTitle">Open program</sys:String>
+  <sys:String x:Key="Prog.SaveTitle">Save program</sys:String>
+  <sys:String x:Key="Prog.Untitled">Unsaved program</sys:String>
+  <sys:String x:Key="Prog.UnsavedTitle">Unsaved changes</sys:String>
+  <sys:String x:Key="Prog.UnsavedMessage">The program has unsaved changes. Save them?</sys:String>
+  <sys:String x:Key="Prog.Saved">Program saved: {0}</sys:String>
+  <sys:String x:Key="Prog.Loaded">Program loaded: {0} ({1} steps)</sys:String>
+  <sys:String x:Key="Prog.FileError">Program file error: {0}</sys:String>
+  <sys:String x:Key="Prog.ClearChartTitle">Start program</sys:String>
+  <sys:String x:Key="Prog.ClearChartMessage">Clear the chart before starting the program?</sys:String>
+  <sys:String x:Key="Dlg.Yes">Yes</sys:String>
+  <sys:String x:Key="Dlg.No">No</sys:String>
+  <sys:String x:Key="Dlg.Save">Save</sys:String>
+  <sys:String x:Key="Dlg.DontSave">Don't save</sys:String>
+  <sys:String x:Key="Dlg.Cancel">Cancel</sys:String>
+  <sys:String x:Key="Dlg.Delete">Delete</sys:String>
+  <sys:String x:Key="Prog.ColVoltage">Voltage [V]</sys:String>
+  <sys:String x:Key="Prog.ColCurrent">Current [A]</sys:String>
+  <sys:String x:Key="Prog.ColTime">Time [s]</sys:String>
+  <sys:String x:Key="Prog.DragTip">Drag to change the order</sys:String>
+  <sys:String x:Key="Prog.EnabledTip">Step enabled (unchecked = skipped)</sys:String>
+  <sys:String x:Key="Prog.TimeTip" xml:space="preserve">Step duration in seconds&#10;Range: 0.1–86400 s</sys:String>
+  <sys:String x:Key="Prog.RemoveTip">Remove step</sys:String>
+  <sys:String x:Key="Prog.Repetitions">Repetitions</sys:String>
+  <sys:String x:Key="Prog.RepetitionsTip" xml:space="preserve">How many times the whole program is run&#10;Range: 1–100</sys:String>
+  <sys:String x:Key="Prog.Start">Start</sys:String>
+  <sys:String x:Key="Prog.Stop">Stop</sys:String>
+  <sys:String x:Key="Prog.Idle">Ready</sys:String>
+  <sys:String x:Key="Prog.Status">Cycle {0}/{1} · step {2} · {3} s left</sys:String>
+  <sys:String x:Key="Prog.NotConnected">The power supply is not connected.</sys:String>
+  <sys:String x:Key="Prog.NoSteps">The program has no enabled steps.</sys:String>
+  <sys:String x:Key="Prog.InvalidStep">Step {0} has an empty or invalid value.</sys:String>
+  <sys:String x:Key="Prog.Started">Program started: {0} steps × {1}.</sys:String>
+  <sys:String x:Key="Prog.Finished">Program finished, output switched off.</sys:String>
+  <sys:String x:Key="Prog.Stopped">Program stopped, output switched off.</sys:String>
+  <sys:String x:Key="Prog.Error">Program aborted: {0}</sys:String>
   <sys:String x:Key="Chart.Title">CHART</sys:String>
   <sys:String x:Key="Chart.Refresh">Refresh [ms]</sys:String>
   <sys:String x:Key="Chart.RefreshTip" xml:space="preserve">Measurement polling period&#10;Range: 100–5000 ms</sys:String>

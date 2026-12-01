@@ -48,6 +48,17 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     [NotifyCanExecuteChangedFor(nameof(ReadMemoriesCommand))]
     private bool _isActive;
     [ObservableProperty] private bool _commOk = true;
+
+    /// <summary>
+    /// Set while the programmed test runs: the test owns the supply, so manual changes (setpoints,
+    /// output, protections, memories) are locked. Readouts and the chart stay active.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanControl))]
+    [NotifyCanExecuteChangedFor(nameof(ReadMemoriesCommand))]
+    private bool _isProgramRunning;
+
+    public bool CanControl => !IsProgramRunning;
     [ObservableProperty] private string _modelName = KoradModel.Default.Name;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(VoltageTip))]
@@ -176,7 +187,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         ActiveMemory = found;
     }
 
-    private bool CanReadMemories() => IsActive && !IsOutputOn && !_readingMemories;
+    private bool CanReadMemories() => IsActive && !IsOutputOn && !_readingMemories && !IsProgramRunning;
 
     /// <summary>
     /// Reads M1–M5 by recalling each memory and querying VSET?/ISET?, then restores the previous
@@ -223,7 +234,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
 
     private void SendToggle(string name, Func<bool, CancellationToken, Task> send, bool value)
     {
-        if (_suppressCommands || !IsActive) return;
+        if (_suppressCommands || !IsActive || IsProgramRunning) return;
         _ = RunAsync(() => send(value, CancellationToken.None), Loc.F("Err.Send", name));
     }
 
@@ -420,6 +431,26 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         }
     }
 
+    // ---------- API for the programmed test ----------
+    /// <summary>Sets voltage and current (clamped to the model range) and refreshes the setpoint displays.
+    /// Throws when not connected or on communication errors.</summary>
+    public async Task ProgramSetpointsAsync(double volts, double amps, CancellationToken ct)
+    {
+        if (!IsActive) throw new InvalidOperationException(Loc.T("Prog.NotConnected"));
+        await Psu.SetVoltageAsync(Math.Clamp(volts, 0, MaxVoltage), ct);
+        await Psu.SetCurrentAsync(Math.Clamp(amps, 0, MaxCurrent), ct);
+        _voltageEditDirty = _currentEditDirty = false;
+        await RefreshSetpointsAsync(force: true, ct);
+    }
+
+    /// <summary>Switches the output on/off. Throws when not connected or on communication errors.</summary>
+    public async Task ProgramOutputAsync(bool on, CancellationToken ct)
+    {
+        if (!IsActive) throw new InvalidOperationException(Loc.T("Prog.NotConnected"));
+        await Psu.SetOutputAsync(on, ct);
+        IsOutputOn = on;
+    }
+
     // ---------- commands ----------
     [RelayCommand]
     private Task ApplyVoltageAsync() => RunAsync(async () =>
@@ -509,9 +540,10 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         _log(LogKind.Info, Loc.F("Log.Exported", snapshot.Count, name));
     }
 
+    /// <summary>Runs a manual command (ignored while disconnected or while the programmed test runs).</summary>
     private async Task RunAsync(Func<Task> action, string errorPrefix)
     {
-        if (!IsActive) return;
+        if (!IsActive || IsProgramRunning) return;
         try
         {
             await action();
