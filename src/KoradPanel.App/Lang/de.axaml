@@ -117,6 +117,11 @@
   <sys:String x:Key="Panel.OcpTip">Überstromschutz (Zustand wird nicht vom Netzgerät zurückgelesen)</sys:String>
   <sys:String x:Key="Panel.BeepTip">Signalton</sys:String>
   <sys:String x:Key="Panel.Memories">SPEICHER</sys:String>
+  <sys:String x:Key="Panel.ActiveMemoryTip">Hervorgehoben: Speicher, dessen Werte den aktuellen Sollwerten entsprechen (auch bei Auswahl am Gerät, sofern der Inhalt bekannt ist)</sys:String>
+  <sys:String x:Key="Panel.ReadMemories">Lesen</sys:String>
+  <sys:String x:Key="Panel.ReadMemoriesTip">Inhalt von M1–M5 aus dem Netzgerät lesen, damit ein am Gerät gewählter Speicher erkannt wird. Nur bei ausgeschaltetem Ausgang; die aktuellen Sollwerte werden danach wiederhergestellt.</sys:String>
+  <sys:String x:Key="Log.MemoriesRead">Speicher gelesen: {0}</sys:String>
+  <sys:String x:Key="Err.ReadMemories">Speicher konnten nicht gelesen werden</sys:String>
   <sys:String x:Key="Panel.Recall">Abrufen</sys:String>
   <sys:String x:Key="Panel.Store">Speichern</sys:String>
   <sys:String x:Key="Panel.StoreTip">Aktuelle Sollwerte in diesem Speicher ablegen</sys:String>

@@ -116,7 +116,12 @@
   <sys:String x:Key="Panel.OvpTip">Over-voltage protection (the state is not read back from the supply)</sys:String>
   <sys:String x:Key="Panel.OcpTip">Over-current protection (the state is not read back from the supply)</sys:String>
   <sys:String x:Key="Panel.BeepTip">Beeper</sys:String>
-  <sys:String x:Key="Panel.Memories">MEMORIES</sys:String>
+  <sys:String x:Key="Panel.Memories">MEMORY</sys:String>
+  <sys:String x:Key="Panel.ActiveMemoryTip">Highlighted: memory whose values equal the current setpoints (also when selected on the front panel, once its contents are known)</sys:String>
+  <sys:String x:Key="Panel.ReadMemories">Read</sys:String>
+  <sys:String x:Key="Panel.ReadMemoriesTip">Read the contents of M1–M5 from the supply so that a memory selected on the front panel is recognised. Only with the output off; the current setpoints are restored afterwards.</sys:String>
+  <sys:String x:Key="Log.MemoriesRead">Memories read: {0}</sys:String>
+  <sys:String x:Key="Err.ReadMemories">Failed to read the memories</sys:String>
   <sys:String x:Key="Panel.Recall">Recall</sys:String>
   <sys:String x:Key="Panel.Store">Save</sys:String>
   <sys:String x:Key="Panel.StoreTip">Save the current setpoints to this memory</sys:String>

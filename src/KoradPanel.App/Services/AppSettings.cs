@@ -19,6 +19,9 @@ public sealed class AppSettings
     /// <summary>Visible time span of the charts.</summary>
     public int ChartWindowSeconds { get; set; } = 60;
 
+    /// <summary>Learned M1–M5 contents per device (see <see cref="MemoryStore"/>).</summary>
+    public Dictionary<string, MemorySlot?[]> Memories { get; set; } = new();
+
     /// <summary>Whether the communication log panel is expanded.</summary>
     public bool LogExpanded { get; set; }
 }

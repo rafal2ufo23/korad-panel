@@ -12,6 +12,22 @@
       <Setter Property="Width" Value="44" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>
+    <!-- active memory: accent colour (both the Recall and Save button of that memory) -->
+    <Style Selector="Button.mem.active">
+      <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.mem.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPointerOver}" />
+    </Style>
+    <Style Selector="Button.mem.active:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPressed}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPressed}" />
+    </Style>
     <Style Selector="ToggleButton.prot">
       <Setter Property="MinWidth" Value="64" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -180,23 +196,28 @@
         <!-- Memories -->
         <Border Grid.Column="1" Classes="card">
           <StackPanel Spacing="10">
-            <TextBlock Classes="section" Text="{DynamicResource Panel.Memories}" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Classes="compact" Margin="0,-6" Content="{DynamicResource Panel.ReadMemories}"
+                      Command="{Binding ReadMemoriesCommand}" ToolTip.Tip="{DynamicResource Panel.ReadMemoriesTip}"
+                      ToolTip.ShowOnDisabled="True" />
+              <TextBlock Classes="section" Text="{DynamicResource Panel.Memories}" />
+            </DockPanel>
             <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
               <TextBlock Classes="muted" Text="{DynamicResource Panel.Recall}" />
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                <Button Classes="mem" Content="M1" Command="{Binding RecallCommand}" CommandParameter="1" />
-                <Button Classes="mem" Content="M2" Command="{Binding RecallCommand}" CommandParameter="2" />
-                <Button Classes="mem" Content="M3" Command="{Binding RecallCommand}" CommandParameter="3" />
-                <Button Classes="mem" Content="M4" Command="{Binding RecallCommand}" CommandParameter="4" />
-                <Button Classes="mem" Content="M5" Command="{Binding RecallCommand}" CommandParameter="5" />
+                <Button Classes="mem" Classes.active="{Binding Mem1Active}" Content="M1" Command="{Binding RecallCommand}" CommandParameter="1" ToolTip.Tip="{DynamicResource Panel.ActiveMemoryTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem2Active}" Content="M2" Command="{Binding RecallCommand}" CommandParameter="2" ToolTip.Tip="{DynamicResource Panel.ActiveMemoryTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem3Active}" Content="M3" Command="{Binding RecallCommand}" CommandParameter="3" ToolTip.Tip="{DynamicResource Panel.ActiveMemoryTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem4Active}" Content="M4" Command="{Binding RecallCommand}" CommandParameter="4" ToolTip.Tip="{DynamicResource Panel.ActiveMemoryTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem5Active}" Content="M5" Command="{Binding RecallCommand}" CommandParameter="5" ToolTip.Tip="{DynamicResource Panel.ActiveMemoryTip}" />
               </StackPanel>
               <TextBlock Grid.Row="1" Classes="muted" Text="{DynamicResource Panel.Store}" />
               <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                <Button Classes="mem" Content="M1" Command="{Binding SaveMemoryCommand}" CommandParameter="1" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-                <Button Classes="mem" Content="M2" Command="{Binding SaveMemoryCommand}" CommandParameter="2" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-                <Button Classes="mem" Content="M3" Command="{Binding SaveMemoryCommand}" CommandParameter="3" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-                <Button Classes="mem" Content="M4" Command="{Binding SaveMemoryCommand}" CommandParameter="4" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
-                <Button Classes="mem" Content="M5" Command="{Binding SaveMemoryCommand}" CommandParameter="5" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem1Active}" Content="M1" Command="{Binding SaveMemoryCommand}" CommandParameter="1" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem2Active}" Content="M2" Command="{Binding SaveMemoryCommand}" CommandParameter="2" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem3Active}" Content="M3" Command="{Binding SaveMemoryCommand}" CommandParameter="3" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem4Active}" Content="M4" Command="{Binding SaveMemoryCommand}" CommandParameter="4" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
+                <Button Classes="mem" Classes.active="{Binding Mem5Active}" Content="M5" Command="{Binding SaveMemoryCommand}" CommandParameter="5" ToolTip.Tip="{DynamicResource Panel.StoreTip}" />
               </StackPanel>
             </Grid>
           </StackPanel>

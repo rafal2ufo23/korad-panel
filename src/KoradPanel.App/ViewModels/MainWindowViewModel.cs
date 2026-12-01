@@ -24,7 +24,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         AddLog(LogKind.Info, Loc.F("Log.Startup", Version, _settingsService.FilePath));
         Connection = new ConnectionViewModel(_settings.Serial, AddLog);
         Connection.ConnectionChanged += (_, _) => SaveSettings();
-        ControlPanel = new ControlPanelViewModel(Connection, AddLog, _settings.PollIntervalMs, _settings.ChartWindowSeconds);
+        ControlPanel = new ControlPanelViewModel(Connection, AddLog, _settings.PollIntervalMs, _settings.ChartWindowSeconds,
+            new MemoryStore(_settings, () => _settingsService.Save(_settings)));
     }
 
     /// <summary>Design-time constructor.</summary>

@@ -1,4 +1,10 @@
-"""Fake KORAD KA3005P on a pty. Prints the slave path, then serves forever. Load = 10 ohm resistor."""
+"""Fake KORAD KA3005P on a pty. Prints the slave path, then serves forever. Load = 10 ohm resistor.
+
+Front panel simulation: write a memory number (1-5) to the file given with --panel FILE and the
+simulator recalls that memory as if the M1-M5 key was pressed on the device, e.g.
+    python3 tools/korad_sim.py --panel /tmp/korad_panel &
+    echo 3 > /tmp/korad_panel
+"""
 import os, pty, select, sys, tty, time
 master, slave = pty.openpty()
 tty.setraw(slave)
@@ -27,8 +33,16 @@ def handle(cmd):
     if c.startswith('RCL'): st['vset'],st['iset'] = st['mem'][int(c[3])]; return None
     if c.startswith('SAV'): st['mem'][int(c[3])] = (st['vset'],st['iset']); return None
     sys.stderr.write(f"unknown {c!r}\n"); return None
+panel = sys.argv[sys.argv.index('--panel') + 1] if '--panel' in sys.argv else None
 buf=b''
 while True:
+    if panel and os.path.exists(panel):
+        try:
+            m = int(open(panel).read().strip()); st['vset'], st['iset'] = st['mem'][m]
+            sys.stderr.write(f"PANEL key M{m}\n")
+        except Exception as e:
+            sys.stderr.write(f"panel error {e}\n")
+        os.remove(panel)
     r,_,_ = select.select([master],[],[],0.015)
     if r:
         buf += os.read(master, 256); continue

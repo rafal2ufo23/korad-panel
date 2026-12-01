@@ -20,8 +20,12 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     private bool _suppressCommands;
     private bool _voltageEditDirty, _currentEditDirty;
 
-    public ControlPanelViewModel(ConnectionViewModel connection, LogSink log, int pollIntervalMs, int chartWindowSeconds)
+    private readonly MemoryStore _memoryStore;
+
+    public ControlPanelViewModel(ConnectionViewModel connection, LogSink log, int pollIntervalMs, int chartWindowSeconds,
+        MemoryStore memoryStore)
     {
+        _memoryStore = memoryStore;
         _connection = connection;
         _log = log;
         _pollIntervalMs = Math.Clamp(pollIntervalMs, 100, 5000);
@@ -33,7 +37,9 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     private KoradPowerSupply Psu => _connection.PowerSupply;
 
     // ---------- state ----------
-    [ObservableProperty] private bool _isActive;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ReadMemoriesCommand))]
+    private bool _isActive;
     [ObservableProperty] private bool _commOk = true;
     [ObservableProperty] private string _modelName = KoradModel.Default.Name;
     [ObservableProperty] private double _maxVoltage = KoradModel.Default.MaxVoltage;
@@ -70,6 +76,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ModeText), nameof(IsCv), nameof(IsCc), nameof(PowerText), nameof(PowerUnitVisible))]
+    [NotifyCanExecuteChangedFor(nameof(ReadMemoriesCommand))]
     private bool _isOutputOn;
 
     [ObservableProperty] private bool _isLocked;
@@ -109,6 +116,85 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
 
     partial void OnVoltageSetpointChanged(decimal value) { if (!_suppressCommands) _voltageEditDirty = true; }
     partial void OnCurrentSetpointChanged(decimal value) { if (!_suppressCommands) _currentEditDirty = true; }
+
+    // ---------- memories ----------
+    // The protocol cannot report which memory was selected (e.g. with the M1–M5 keys on the front
+    // panel). The contents of the memories are therefore learned (recall/save from the app, or
+    // "Read memories") and stored per device; the memory whose values equal the supply's current
+    // setpoints is highlighted.
+    private MemorySlot?[] _memories = new MemorySlot?[MemoryStore.Count];
+    private bool _readingMemories;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Mem1Active), nameof(Mem2Active), nameof(Mem3Active), nameof(Mem4Active), nameof(Mem5Active))]
+    private int? _activeMemory;
+
+    public bool Mem1Active => ActiveMemory == 1;
+    public bool Mem2Active => ActiveMemory == 2;
+    public bool Mem3Active => ActiveMemory == 3;
+    public bool Mem4Active => ActiveMemory == 4;
+    public bool Mem5Active => ActiveMemory == 5;
+
+    private static bool Matches(MemorySlot? slot, double v, double a) =>
+        slot is not null && Math.Abs(slot.Voltage - v) < 0.005 && Math.Abs(slot.Current - a) < 0.0005;
+
+    /// <summary>Remembers the contents of memory <paramref name="m"/> (= the current setpoints) and highlights it.</summary>
+    private void LearnMemory(int m)
+    {
+        if (DeviceVoltageSetpoint is not { } v || DeviceCurrentSetpoint is not { } a) return;
+        var slot = new MemorySlot(v, a);
+        _memories[m - 1] = slot;
+        _memoryStore.Set(_connection.DeviceIdentity, m, slot);
+        ActiveMemory = m;
+    }
+
+    /// <summary>Highlights the memory matching the current setpoints (keeps the current one if it still matches).</summary>
+    private void UpdateActiveMemory()
+    {
+        if (_readingMemories) return;
+        if (DeviceVoltageSetpoint is not { } v || DeviceCurrentSetpoint is not { } a) { ActiveMemory = null; return; }
+        if (ActiveMemory is { } cur && Matches(_memories[cur - 1], v, a)) return;
+        int? found = null;
+        for (var i = 0; i < _memories.Length; i++)
+            if (Matches(_memories[i], v, a)) { found = i + 1; break; }
+        ActiveMemory = found;
+    }
+
+    private bool CanReadMemories() => IsActive && !IsOutputOn && !_readingMemories;
+
+    /// <summary>
+    /// Reads M1–M5 by recalling each memory and querying VSET?/ISET?, then restores the previous
+    /// setpoints. Only allowed with the output off, because recalling changes the output setpoints.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanReadMemories))]
+    private Task ReadMemoriesAsync() => RunAsync(async () =>
+    {
+        if (DeviceVoltageSetpoint is not { } origV || DeviceCurrentSetpoint is not { } origA) return;
+        _readingMemories = true;
+        ReadMemoriesCommand.NotifyCanExecuteChanged();
+        try
+        {
+            for (var m = 1; m <= MemoryStore.Count; m++)
+            {
+                await Psu.RecallAsync(m);
+                await Task.Delay(150);
+                var v = await Psu.GetVoltageSetpointAsync();
+                var a = await Psu.GetCurrentSetpointAsync();
+                _memories[m - 1] = new MemorySlot(v, a);
+                _memoryStore.Set(_connection.DeviceIdentity, m, _memories[m - 1]!);
+            }
+            await Psu.SetVoltageAsync(origV);
+            await Psu.SetCurrentAsync(origA);
+            _log(LogKind.Info, Loc.F("Log.MemoriesRead", string.Join(", ", _memories.Select((x, i) =>
+                $"M{i + 1} {x!.Voltage.ToString("0.00", CultureInfo.CurrentCulture)} V/{x.Current.ToString("0.000", CultureInfo.CurrentCulture)} A"))));
+        }
+        finally
+        {
+            _readingMemories = false;
+            ReadMemoriesCommand.NotifyCanExecuteChanged();
+        }
+        await RefreshSetpointsAsync(force: true);
+    }, Loc.T("Err.ReadMemories"));
 
     // ---------- toggles ----------
     [ObservableProperty] private bool _ovpOn;
@@ -169,9 +255,11 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
             Status = null;
             IsOutputOn = false;
             DeviceVoltageSetpoint = DeviceCurrentSetpoint = null;
+            ActiveMemory = null;
             return;
         }
 
+        _memories = _memoryStore.Get(_connection.DeviceIdentity);
         var model = KoradModel.FromIdentity(_connection.DeviceIdentity);
         ModelName = model.Name;
         MaxVoltage = model.MaxVoltage;
@@ -267,6 +355,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
             var iset = await Psu.GetCurrentSetpointAsync(ct);
             DeviceVoltageSetpoint = vset;
             DeviceCurrentSetpoint = iset;
+            UpdateActiveMemory();
 
             _suppressCommands = true;
             try
@@ -316,6 +405,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         _log(LogKind.Info, Loc.F("Log.Recalled", m));
         await Task.Delay(150);
         await RefreshSetpointsAsync(force: true);
+        LearnMemory(m);
     }, Loc.T("Err.Recall"));
 
     [RelayCommand]
@@ -324,6 +414,8 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         var m = int.Parse(memory ?? "1", CultureInfo.InvariantCulture);
         await Psu.SaveAsync(m);
         _log(LogKind.Info, Loc.F("Log.Saved", m));
+        await RefreshSetpointsAsync(force: false);
+        LearnMemory(m);
     }, Loc.T("Err.Save"));
 
     [RelayCommand]
