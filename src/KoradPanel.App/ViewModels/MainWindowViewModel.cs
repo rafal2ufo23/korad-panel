@@ -16,19 +16,24 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         _settingsService = settingsService;
         _settings = settingsService.Load();
+        _logExpanded = _settings.LogExpanded;
         AddLog(LogKind.Info, $"KORAD Panel {Version} — ustawienia: {_settingsService.FilePath}");
         Connection = new ConnectionViewModel(_settings.Serial, AddLog);
         Connection.ConnectionChanged += (_, _) => SaveSettings();
+        ControlPanel = new ControlPanelViewModel(Connection, AddLog, _settings.PollIntervalMs, _settings.ChartWindowSeconds);
     }
 
     /// <summary>Design-time constructor.</summary>
     public MainWindowViewModel() : this(new SettingsService()) { }
 
     public ConnectionViewModel Connection { get; }
+    public ControlPanelViewModel ControlPanel { get; }
 
     public ObservableCollection<LogEntry> Log { get; } = [];
 
     [ObservableProperty] private bool _logTraffic = true;
+    [ObservableProperty] private bool _logPolling;
+    [ObservableProperty] private bool _logExpanded;
 
     public string Title => $"KORAD Panel {Version}";
 
@@ -36,9 +41,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
         ?? "0.0.0";
 
-    public void AddLog(LogKind kind, string message)
+    public void AddLog(LogKind kind, string message, bool background = false)
     {
-        if (!LogTraffic && kind is LogKind.Tx or LogKind.Rx) return;
+        if (kind is LogKind.Tx or LogKind.Rx && (!LogTraffic || (background && !LogPolling))) return;
         Log.Add(new LogEntry(DateTime.Now, kind, message));
         while (Log.Count > MaxLogEntries) Log.RemoveAt(0);
     }
@@ -49,12 +54,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private void SaveSettings()
     {
         _settings.Serial = Connection.BuildSettings();
+        _settings.PollIntervalMs = ControlPanel.PollIntervalMs;
+        _settings.LogExpanded = LogExpanded;
+        _settings.ChartWindowSeconds = ControlPanel.SelectedChartWindow.Value;
         _settingsService.Save(_settings);
     }
 
     public void Shutdown()
     {
         SaveSettings();
+        ControlPanel.Dispose();
         Connection.Dispose();
     }
 }

@@ -1,0 +1,216 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:KoradPanel.App.ViewModels"
+             xmlns:c="using:KoradPanel.App.Controls"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="KoradPanel.App.Views.ControlPanelView"
+             x:DataType="vm:ControlPanelViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.display">
+      <Setter Property="Background" Value="#0B0B0B" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="14,4" />
+      <Setter Property="BorderBrush" Value="#444" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="TextBlock.digits">
+      <Setter Property="FontFamily" Value="Consolas,DejaVu Sans Mono,Menlo,monospace" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="54" />
+      <Setter Property="Foreground" Value="#FF2A2A" />
+    </Style>
+    <Style Selector="TextBlock.unit">
+      <Setter Property="FontSize" Value="38" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#E02020" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="10,0,0,0" />
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="Background" Value="#555" />
+      <Setter Property="MinWidth" Value="52" />
+    </Style>
+    <Style Selector="Border.badge TextBlock">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.badge.cv">
+      <Setter Property="Background" Value="#1E8E3E" />
+    </Style>
+    <Style Selector="Border.badge.cc">
+      <Setter Property="Background" Value="#D93025" />
+    </Style>
+    <Style Selector="Button.out">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="MinWidth" Value="76" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.mem">
+      <Setter Property="MinWidth" Value="48" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton">
+      <Setter Property="MinWidth" Value="64" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel IsEnabled="{Binding IsActive}">
+    <!-- ===== Displays + setpoints ===== -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,0,0,12">
+      <!-- Voltage -->
+      <Border Grid.Column="0" Classes="card">
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <TextBlock Text="{Binding VoltageSetpointText}" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" />
+            <TextBlock Text="Napięcie" FontWeight="SemiBold" />
+          </DockPanel>
+          <Border Classes="display">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <TextBlock Classes="digits" Text="{Binding VoltageText}" />
+              <TextBlock Classes="unit" Text="V" />
+            </StackPanel>
+          </Border>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <NumericUpDown Value="{Binding VoltageSetpoint}" Minimum="0" Maximum="{Binding MaxVoltage}"
+                           Increment="0.1" FormatString="0.00" ToolTip.Tip="Zadane napięcie [V] (Enter = ustaw)">
+              <NumericUpDown.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding ApplyVoltageCommand}" />
+              </NumericUpDown.KeyBindings>
+            </NumericUpDown>
+            <Button Grid.Column="1" Classes="accent" Content="Ustaw V" Command="{Binding ApplyVoltageCommand}" />
+          </Grid>
+          <Slider Minimum="0" Maximum="{Binding MaxVoltage}" Value="{Binding VoltageSlider}"
+                  SmallChange="0.01" LargeChange="1" TickFrequency="1" />
+        </StackPanel>
+      </Border>
+
+      <!-- Current -->
+      <Border Grid.Column="1" Classes="card">
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <TextBlock Text="{Binding CurrentSetpointText}" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" />
+            <TextBlock Text="Prąd" FontWeight="SemiBold" />
+          </DockPanel>
+          <Border Classes="display">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <TextBlock Classes="digits" Text="{Binding CurrentText}" />
+              <TextBlock Classes="unit" Text="A" />
+            </StackPanel>
+          </Border>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <NumericUpDown Value="{Binding CurrentSetpoint}" Minimum="0" Maximum="{Binding MaxCurrent}"
+                           Increment="0.01" FormatString="0.000" ToolTip.Tip="Ograniczenie prądu [A] (Enter = ustaw)">
+              <NumericUpDown.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding ApplyCurrentCommand}" />
+              </NumericUpDown.KeyBindings>
+            </NumericUpDown>
+            <Button Grid.Column="1" Classes="accent" Content="Ustaw A" Command="{Binding ApplyCurrentCommand}" />
+          </Grid>
+          <Slider Minimum="0" Maximum="{Binding MaxCurrent}" Value="{Binding CurrentSlider}"
+                  SmallChange="0.001" LargeChange="0.1" TickFrequency="0.5" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ===== Output / protections / memories ===== -->
+    <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,12" Padding="12">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="20" LineSpacing="10">
+        <!-- Output -->
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <TextBlock Text="Wyjście" VerticalAlignment="Center" FontWeight="SemiBold" />
+          <Ellipse Classes="led" Classes.on="{Binding IsOutputOn}" Width="16" Height="16" VerticalAlignment="Center" />
+          <Button Classes="out accent" Content="ON" Command="{Binding OutputOnCommand}" />
+          <Button Classes="out" Content="OFF" Command="{Binding OutputOffCommand}" />
+        </StackPanel>
+
+        <!-- Mode + power -->
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Classes="badge" Classes.cv="{Binding IsCv}" Classes.cc="{Binding IsCc}"
+                  ToolTip.Tip="CV – stabilizacja napięcia, CC – stabilizacja (ograniczenie) prądu">
+            <TextBlock Text="{Binding ModeText}" />
+          </Border>
+          <TextBlock Text="{Binding PowerText}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="90" />
+        </StackPanel>
+
+        <!-- Protections -->
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <ToggleButton Content="OVP" IsChecked="{Binding OvpOn}"
+                        ToolTip.Tip="Zabezpieczenie nadnapięciowe (stan nie jest odczytywany z zasilacza)" />
+          <ToggleButton Content="OCP" IsChecked="{Binding OcpOn}"
+                        ToolTip.Tip="Zabezpieczenie nadprądowe (stan nie jest odczytywany z zasilacza)" />
+          <ToggleButton Content="BEEP" IsChecked="{Binding BeepOn}" ToolTip.Tip="Sygnał dźwiękowy (BEEP)" />
+        </StackPanel>
+
+        <!-- Memories -->
+        <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4" VerticalAlignment="Center">
+          <TextBlock Text="Przywołaj" VerticalAlignment="Center" Classes="muted" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <Button Classes="mem" Content="M1" Command="{Binding RecallCommand}" CommandParameter="1" />
+            <Button Classes="mem" Content="M2" Command="{Binding RecallCommand}" CommandParameter="2" />
+            <Button Classes="mem" Content="M3" Command="{Binding RecallCommand}" CommandParameter="3" />
+            <Button Classes="mem" Content="M4" Command="{Binding RecallCommand}" CommandParameter="4" />
+            <Button Classes="mem" Content="M5" Command="{Binding RecallCommand}" CommandParameter="5" />
+          </StackPanel>
+          <TextBlock Grid.Row="1" Text="Zapisz" VerticalAlignment="Center" Classes="muted" />
+          <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <Button Classes="mem" Content="M1" Command="{Binding SaveMemoryCommand}" CommandParameter="1" ToolTip.Tip="Zapisz bieżące nastawy w M1" />
+            <Button Classes="mem" Content="M2" Command="{Binding SaveMemoryCommand}" CommandParameter="2" ToolTip.Tip="Zapisz bieżące nastawy w M2" />
+            <Button Classes="mem" Content="M3" Command="{Binding SaveMemoryCommand}" CommandParameter="3" ToolTip.Tip="Zapisz bieżące nastawy w M3" />
+            <Button Classes="mem" Content="M4" Command="{Binding SaveMemoryCommand}" CommandParameter="4" ToolTip.Tip="Zapisz bieżące nastawy w M4" />
+            <Button Classes="mem" Content="M5" Command="{Binding SaveMemoryCommand}" CommandParameter="5" ToolTip.Tip="Zapisz bieżące nastawy w M5" />
+          </StackPanel>
+        </Grid>
+      </WrapPanel>
+    </Border>
+
+    <!-- ===== Charts ===== -->
+    <Border Classes="card" Padding="12">
+      <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" Margin="0,0,0,8">
+          <TextBlock Text="Wykresy" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Okno" VerticalAlignment="Center" Classes="muted" />
+            <ComboBox ItemsSource="{Binding ChartWindows}" SelectedItem="{Binding SelectedChartWindow}" MinWidth="90" />
+          </StackPanel>
+          <CheckBox Content="Autoskalowanie" IsChecked="{Binding ChartAutoScale}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Odświeżanie [ms]" VerticalAlignment="Center" Classes="muted" />
+            <NumericUpDown Value="{Binding PollIntervalMs}" Minimum="100" Maximum="5000" Increment="50"
+                           FormatString="0" Width="130" />
+          </StackPanel>
+          <Button Content="Wyczyść" Command="{Binding ClearChartCommand}" />
+          <Button Content="Eksport CSV…" Command="{Binding ExportCsvCommand}" />
+          <TextBlock VerticalAlignment="Center" Classes="muted"
+                     Text="{Binding SampleCount, StringFormat='{}{0} próbek'}" />
+        </WrapPanel>
+        <DockPanel MinHeight="100">
+          <!-- Legend -->
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="16" Margin="0,0,0,4">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Rectangle Width="16" Height="3" Fill="#FFD43B" VerticalAlignment="Center" />
+              <TextBlock Text="Napięcie [V] — skala lewa" Classes="muted" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Rectangle Width="16" Height="3" Fill="#4DABF7" VerticalAlignment="Center" />
+              <TextBlock Text="Prąd [A] — skala prawa" Classes="muted" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Rectangle Width="14" Height="12" Fill="#99D93025" VerticalAlignment="Center" />
+              <TextBlock Text="Tryb CC (ograniczenie prądu)" Classes="muted" />
+            </StackPanel>
+          </StackPanel>
+          <c:TrendChart Samples="{Binding Samples}"
+                        MaxVoltage="{Binding MaxVoltage}" MaxCurrent="{Binding MaxCurrent}"
+                        AutoScale="{Binding ChartAutoScale}" TimeWindowSeconds="{Binding ChartWindowSeconds}" />
+        </DockPanel>
+      </DockPanel>
+    </Border>
+  </DockPanel>
+</UserControl>

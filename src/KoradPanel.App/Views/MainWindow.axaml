@@ -4,11 +4,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:KoradPanel.App.ViewModels"
         xmlns:views="using:KoradPanel.App.Views"
-        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="720"
+        mc:Ignorable="d" d:DesignWidth="1360" d:DesignHeight="900"
         x:Class="KoradPanel.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1100" Height="720" MinWidth="800" MinHeight="560"
+        Width="1360" Height="900" MinWidth="1000" MinHeight="680"
         WindowStartupLocation="CenterScreen">
   <Design.DataContext>
     <vm:MainWindowViewModel />
@@ -30,28 +30,23 @@
         <views:ConnectionView DataContext="{Binding Connection}" Margin="0,0,4,0" />
       </ScrollViewer>
 
-      <Grid Grid.Column="1" RowDefinitions="*,Auto,220" RowSpacing="0">
-        <!-- Placeholder for the control panel -->
-        <Border Grid.Row="0" Classes="card">
-          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-            <TextBlock Text="Panel sterowania" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" />
-            <TextBlock Text="Pomiary, nastawy V/A, OVP/OCP, pamięci M1–M5 i wykresy — w kolejnym etapie."
-                       Classes="muted" HorizontalAlignment="Center" />
-          </StackPanel>
-        </Border>
+      <!-- Right column: control panel + collapsible communication log -->
+      <Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="12">
+        <views:ControlPanelView Grid.Row="0" DataContext="{Binding ControlPanel}" ClipToBounds="True" />
 
-        <GridSplitter Grid.Row="1" Height="8" Background="Transparent" ResizeDirection="Rows" />
-
-        <!-- Communication log -->
-        <Border Grid.Row="2" Classes="card" Padding="10">
+        <Expander Grid.Row="1" IsExpanded="{Binding LogExpanded}" HorizontalAlignment="Stretch">
+          <Expander.Header>
+            <TextBlock Text="Dziennik komunikacji" FontWeight="SemiBold" />
+          </Expander.Header>
           <DockPanel>
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,6">
-              <TextBlock Text="Dziennik komunikacji" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <CheckBox Content="Pokaż ramki TX/RX" IsChecked="{Binding LogTraffic}" />
-              <Button Content="Wyczyść" Command="{Binding ClearLogCommand}" Padding="8,2" />
-            </StackPanel>
-            <ListBox x:Name="LogList" ItemsSource="{Binding Log}" FontFamily="Consolas,DejaVu Sans Mono,Menlo,monospace"
-                     FontSize="12" Background="Transparent">
+            <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" Margin="0,0,0,6">
+              <CheckBox Content="Ramki TX/RX" IsChecked="{Binding LogTraffic}" />
+              <CheckBox Content="Także odpytywanie" IsChecked="{Binding LogPolling}" IsEnabled="{Binding LogTraffic}" />
+              <Button Content="Wyczyść" Command="{Binding ClearLogCommand}" Padding="8,2" VerticalAlignment="Center" />
+            </WrapPanel>
+            <ListBox x:Name="LogList" ItemsSource="{Binding Log}" Height="160"
+                     FontFamily="Consolas,DejaVu Sans Mono,Menlo,monospace" FontSize="12" Background="Transparent"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem">
                   <Setter Property="Padding" Value="4,1" />
@@ -60,12 +55,12 @@
               </ListBox.Styles>
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:LogEntry">
-                  <TextBlock Text="{Binding Line}" TextWrapping="NoWrap" />
+                  <TextBlock Text="{Binding Line}" TextWrapping="Wrap" />
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
           </DockPanel>
-        </Border>
+        </Expander>
       </Grid>
     </Grid>
   </DockPanel>

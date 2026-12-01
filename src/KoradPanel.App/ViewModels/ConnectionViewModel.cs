@@ -11,11 +11,11 @@ namespace KoradPanel.App.ViewModels;
 /// <summary>Serial connection parameters, port list, connect/disconnect and device detection.</summary>
 public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 {
-    private readonly Action<LogKind, string> _log;
+    private readonly LogSink _log;
     private readonly DispatcherTimer _portWatcher;
     private CancellationTokenSource? _scanCts;
 
-    public ConnectionViewModel(SerialConnectionSettings initial, Action<LogKind, string> log)
+    public ConnectionViewModel(SerialConnectionSettings initial, LogSink log)
     {
         _log = log;
         Transport = new KoradSerialTransport();
@@ -138,6 +138,27 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         if (value is not null) _preferredPortName = value.PortName;
     }
 
+    /// <summary>Port typed by hand (e.g. /dev/pts/3 of the simulator, or a port the enumerator missed).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddManualPortCommand))]
+    private string? _manualPortName;
+
+    private bool CanAddManualPort() => !string.IsNullOrWhiteSpace(ManualPortName);
+
+    [RelayCommand(CanExecute = nameof(CanAddManualPort))]
+    private void AddManualPort()
+    {
+        var name = ManualPortName!.Trim();
+        var existing = Ports.FirstOrDefault(p => p.PortName == name);
+        if (existing is null)
+        {
+            existing = new SerialPortInfo(name, "wpisany ręcznie");
+            Ports.Add(existing);
+        }
+        SelectedPort = existing;
+        ManualPortName = null;
+    }
+
     // ---------- commands ----------
     private bool CanRefreshPorts() => !IsBusy;
 
@@ -146,7 +167,8 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 
     private void RefreshPorts(bool quiet)
     {
-        var current = SerialPortEnumerator.GetPorts();
+        var current = SerialPortEnumerator.GetPorts().ToList();
+        current.AddRange(Ports.Where(p => p.Description == "wpisany ręcznie" && current.All(c => c.PortName != p.PortName)));
         var changed = current.Count != Ports.Count || current.Where((p, i) => !p.Equals(Ports[i])).Any();
         if (!changed) return;
 
@@ -202,8 +224,10 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
             Transport.Close();
             IsConnected = false;
             _log(LogKind.Error, $"Nie można otworzyć {settings.PortName}: {ex.Message}");
-            if (ex is UnauthorizedAccessException && OperatingSystem.IsLinux())
-                _log(LogKind.Info, "Wskazówka: dodaj użytkownika do grupy 'dialout' (sudo usermod -aG dialout $USER) i zaloguj się ponownie.");
+            if (ex is UnauthorizedAccessException)
+                _log(LogKind.Info, OperatingSystem.IsLinux()
+                    ? "Wskazówka: port może być zajęty przez inny program albo brak uprawnień — dodaj użytkownika do grupy 'dialout' (sudo usermod -aG dialout $USER) i zaloguj się ponownie."
+                    : "Wskazówka: port jest prawdopodobnie zajęty przez inny program (np. oryginalne oprogramowanie KORAD).");
         }
         finally
         {
@@ -308,7 +332,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
     }
 
     private void OnTraffic(object? sender, TrafficEvent e) =>
-        Dispatcher.UIThread.Post(() => _log(e.Direction == TrafficDirection.Tx ? LogKind.Tx : LogKind.Rx, FormatTraffic(e)));
+        Dispatcher.UIThread.Post(() => _log(e.Direction == TrafficDirection.Tx ? LogKind.Tx : LogKind.Rx, FormatTraffic(e), e.IsBackground));
 
     private static string FormatTraffic(TrafficEvent e)
     {

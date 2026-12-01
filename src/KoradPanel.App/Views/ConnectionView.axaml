@@ -43,7 +43,7 @@
       </Grid>
 
       <Expander Header="Parametry zaawansowane" HorizontalAlignment="Stretch">
-        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
               RowSpacing="8" IsEnabled="{Binding CanEditSettings}">
           <TextBlock Grid.Row="0" Classes="label" Text="Bity danych" />
           <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
@@ -77,7 +77,13 @@
                          FormatString="0" Value="{Binding CommandDelayMs}"
                          ToolTip.Tip="Minimalny odstęp między komendami (protokół KORAD nie ma znaku końca linii)" />
 
-          <Button Grid.Row="7" Grid.Column="1" HorizontalAlignment="Right"
+          <TextBlock Grid.Row="7" Classes="label" Text="Port ręcznie" />
+          <Grid Grid.Row="7" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBox Text="{Binding ManualPortName}" PlaceholderText="np. COM7, /dev/pts/3" />
+            <Button Grid.Column="1" Content="Dodaj" Command="{Binding AddManualPortCommand}" />
+          </Grid>
+
+          <Button Grid.Row="8" Grid.Column="1" HorizontalAlignment="Right"
                   Content="Przywróć domyślne" Command="{Binding RestoreDefaultsCommand}"
                   ToolTip.Tip="9600 bd, 8N1, bez kontroli przepływu" />
         </Grid>

@@ -6,7 +6,8 @@ namespace KoradPanel.Core.Serial;
 
 public enum TrafficDirection { Tx, Rx }
 
-public sealed record TrafficEvent(DateTime Timestamp, TrafficDirection Direction, byte[] Data)
+/// <param name="IsBackground">True for frames sent inside <see cref="KoradSerialTransport.BeginBackground"/> (cyclic polling).</param>
+public sealed record TrafficEvent(DateTime Timestamp, TrafficDirection Direction, byte[] Data, bool IsBackground = false)
 {
     public string Text => Encoding.ASCII.GetString(Data).Replace("\0", "\\0");
 }
@@ -20,7 +21,25 @@ public sealed class KoradSerialTransport : IDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly Stopwatch _sinceLastCommand = Stopwatch.StartNew();
+    private readonly AsyncLocal<bool> _background = new();
     private SerialPort? _port;
+
+    /// <summary>
+    /// Marks commands issued in the current async flow as background (polling) traffic,
+    /// so the UI can hide them in the communication log. Dispose to end the scope.
+    /// </summary>
+    public IDisposable BeginBackground()
+    {
+        var previous = _background.Value;
+        _background.Value = true;
+        return new Scope(() => _background.Value = previous);
+    }
+
+    private sealed class Scope(Action onDispose) : IDisposable
+    {
+        private Action? _onDispose = onDispose;
+        public void Dispose() => Interlocked.Exchange(ref _onDispose, null)?.Invoke();
+    }
 
     public SerialConnectionSettings Settings { get; private set; } = new();
     public bool IsOpen => _port?.IsOpen == true;
@@ -61,10 +80,10 @@ public sealed class KoradSerialTransport : IDisposable
     }
 
     public Task SendAsync(string command, CancellationToken ct = default) =>
-        RunLockedAsync(() => { WriteCore(command); return true; }, ct);
+        RunLockedAsync(bg => { WriteCore(command, bg); return true; }, ct);
 
     public Task<byte[]> QueryBytesAsync(string command, CancellationToken ct = default) =>
-        RunLockedAsync(() => { WriteCore(command); return ReadReplyCore(ct); }, ct);
+        RunLockedAsync(bg => { WriteCore(command, bg); return ReadReplyCore(bg, ct); }, ct);
 
     public async Task<string> QueryAsync(string command, CancellationToken ct = default)
     {
@@ -72,14 +91,15 @@ public sealed class KoradSerialTransport : IDisposable
         return Encoding.ASCII.GetString(bytes).TrimEnd('\0', '\r', '\n', ' ');
     }
 
-    private async Task<T> RunLockedAsync<T>(Func<T> action, CancellationToken ct)
+    private async Task<T> RunLockedAsync<T>(Func<bool, T> action, CancellationToken ct)
     {
+        var background = _background.Value;
         await _lock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             var wait = Settings.CommandDelayMs - (int)_sinceLastCommand.ElapsedMilliseconds;
             if (wait > 0) await Task.Delay(wait, ct).ConfigureAwait(false);
-            return await Task.Run(action, ct).ConfigureAwait(false);
+            return await Task.Run(() => action(background), ct).ConfigureAwait(false);
         }
         finally
         {
@@ -91,16 +111,16 @@ public sealed class KoradSerialTransport : IDisposable
     private SerialPort RequirePort() =>
         _port is { IsOpen: true } p ? p : throw new InvalidOperationException("Port szeregowy nie jest otwarty.");
 
-    private void WriteCore(string command)
+    private void WriteCore(string command, bool background)
     {
         var port = RequirePort();
         var bytes = Encoding.ASCII.GetBytes(command);
         port.DiscardInBuffer();
         port.Write(bytes, 0, bytes.Length);
-        Traffic?.Invoke(this, new TrafficEvent(DateTime.Now, TrafficDirection.Tx, bytes));
+        Traffic?.Invoke(this, new TrafficEvent(DateTime.Now, TrafficDirection.Tx, bytes, background));
     }
 
-    private byte[] ReadReplyCore(CancellationToken ct)
+    private byte[] ReadReplyCore(bool background, CancellationToken ct)
     {
         var port = RequirePort();
         var result = new List<byte>(32);
@@ -138,7 +158,7 @@ public sealed class KoradSerialTransport : IDisposable
         }
 
         var data = result.ToArray();
-        Traffic?.Invoke(this, new TrafficEvent(DateTime.Now, TrafficDirection.Rx, data));
+        Traffic?.Invoke(this, new TrafficEvent(DateTime.Now, TrafficDirection.Rx, data, background));
         return data;
     }
 

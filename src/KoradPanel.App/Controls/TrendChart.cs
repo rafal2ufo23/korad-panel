@@ -1,0 +1,213 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+
+namespace KoradPanel.App.Controls;
+
+/// <summary>
+/// Oscilloscope-like strip chart (dark background, grey grid) showing voltage and current on one plot:
+/// voltage scale on the left, current scale on the right. Periods in which the supply was in
+/// constant current mode (CC) are highlighted with a background band.
+/// </summary>
+public sealed class TrendChart : Control
+{
+    public static readonly StyledProperty<MeasurementBuffer?> SamplesProperty =
+        AvaloniaProperty.Register<TrendChart, MeasurementBuffer?>(nameof(Samples));
+
+    public static readonly StyledProperty<double> TimeWindowSecondsProperty =
+        AvaloniaProperty.Register<TrendChart, double>(nameof(TimeWindowSeconds), 60);
+
+    /// <summary>Voltage axis upper limit (used when <see cref="AutoScale"/> is off).</summary>
+    public static readonly StyledProperty<double> MaxVoltageProperty =
+        AvaloniaProperty.Register<TrendChart, double>(nameof(MaxVoltage), 31);
+
+    /// <summary>Current axis upper limit (used when <see cref="AutoScale"/> is off).</summary>
+    public static readonly StyledProperty<double> MaxCurrentProperty =
+        AvaloniaProperty.Register<TrendChart, double>(nameof(MaxCurrent), 5.1);
+
+    public static readonly StyledProperty<bool> AutoScaleProperty =
+        AvaloniaProperty.Register<TrendChart, bool>(nameof(AutoScale));
+
+    public static readonly StyledProperty<IBrush> VoltageBrushProperty =
+        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(VoltageBrush), new SolidColorBrush(Color.Parse("#FFD43B")));
+
+    public static readonly StyledProperty<IBrush> CurrentBrushProperty =
+        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(CurrentBrush), new SolidColorBrush(Color.Parse("#4DABF7")));
+
+    public static readonly StyledProperty<IBrush> CcBrushProperty =
+        AvaloniaProperty.Register<TrendChart, IBrush>(nameof(CcBrush), new SolidColorBrush(Color.Parse("#55D93025")));
+
+    static TrendChart()
+    {
+        AffectsRender<TrendChart>(SamplesProperty, TimeWindowSecondsProperty, MaxVoltageProperty, MaxCurrentProperty,
+            AutoScaleProperty, VoltageBrushProperty, CurrentBrushProperty, CcBrushProperty);
+    }
+
+    public MeasurementBuffer? Samples { get => GetValue(SamplesProperty); set => SetValue(SamplesProperty, value); }
+    public double TimeWindowSeconds { get => GetValue(TimeWindowSecondsProperty); set => SetValue(TimeWindowSecondsProperty, value); }
+    public double MaxVoltage { get => GetValue(MaxVoltageProperty); set => SetValue(MaxVoltageProperty, value); }
+    public double MaxCurrent { get => GetValue(MaxCurrentProperty); set => SetValue(MaxCurrentProperty, value); }
+    public bool AutoScale { get => GetValue(AutoScaleProperty); set => SetValue(AutoScaleProperty, value); }
+    public IBrush VoltageBrush { get => GetValue(VoltageBrushProperty); set => SetValue(VoltageBrushProperty, value); }
+    public IBrush CurrentBrush { get => GetValue(CurrentBrushProperty); set => SetValue(CurrentBrushProperty, value); }
+    public IBrush CcBrush { get => GetValue(CcBrushProperty); set => SetValue(CcBrushProperty, value); }
+
+    private static readonly IBrush Background = new SolidColorBrush(Color.FromRgb(0x12, 0x12, 0x12));
+    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.FromArgb(0x80, 0x60, 0x60, 0x60)), 1);
+    private static readonly IPen FramePen = new Pen(new SolidColorBrush(Color.FromRgb(0x80, 0x80, 0x80)), 1);
+    private static readonly IBrush LabelBrush = new SolidColorBrush(Color.FromRgb(0xB0, 0xB8, 0xB0));
+    private static readonly Typeface LabelFace = new("Inter");
+    private const double LabelSpacingPx = 24;
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == SamplesProperty)
+        {
+            if (change.OldValue is MeasurementBuffer o) o.Changed -= OnSamplesChanged;
+            if (change.NewValue is MeasurementBuffer n) n.Changed += OnSamplesChanged;
+        }
+    }
+
+    private void OnSamplesChanged(object? sender, EventArgs e) => InvalidateVisual();
+
+    public override void Render(DrawingContext ctx)
+    {
+        var bounds = new Rect(Bounds.Size);
+        ctx.FillRectangle(Background, bounds);
+
+        const double left = 46, right = 46, top = 10, bottom = 22;
+        var plot = new Rect(left, top, Math.Max(10, bounds.Width - left - right), Math.Max(10, bounds.Height - top - bottom));
+
+        // ----- time range -----
+        var window = TimeSpan.FromSeconds(Math.Max(1, TimeWindowSeconds));
+        var items = Samples?.Items;
+        var end = items is { Count: > 0 } ? items[^1].Time : DateTime.Now;
+        if (end < DateTime.Now - window) end = DateTime.Now; // stale data – keep axis moving
+        var start = end - window;
+        var first = Samples is null ? 0 : Math.Max(0, Samples.LowerBound(start) - 1);
+        var scaleX = plot.Width / window.TotalMilliseconds;
+        double X(DateTime t) => plot.Left + (t - start).TotalMilliseconds * scaleX;
+
+        // ----- Y ranges -----
+        double vMax = MaxVoltage, iMax = MaxCurrent;
+        if (AutoScale || vMax <= 0 || iMax <= 0)
+        {
+            double mv = 0, mi = 0;
+            if (items is not null)
+                for (var k = first; k < items.Count; k++) { mv = Math.Max(mv, items[k].Voltage); mi = Math.Max(mi, items[k].Current); }
+            if (AutoScale || vMax <= 0) vMax = NiceCeiling(mv <= 0 ? 1 : mv * 1.1);
+            if (AutoScale || iMax <= 0) iMax = NiceCeiling(mi <= 0 ? 0.1 : mi * 1.1);
+        }
+        double YV(double v) => plot.Bottom - Math.Clamp(v / vMax, -0.05, 1.05) * plot.Height;
+        double YI(double i) => plot.Bottom - Math.Clamp(i / iMax, -0.05, 1.05) * plot.Height;
+
+        // ----- CC bands (behind everything) -----
+        if (items is { Count: > 0 })
+        {
+            using (ctx.PushClip(plot))
+            {
+                DateTime? runStart = null;
+                for (var k = first; k < items.Count; k++)
+                {
+                    var s = items[k];
+                    if (s.IsCc && runStart is null) runStart = s.Time;
+                    else if (!s.IsCc && runStart is not null)
+                    {
+                        FillBand(ctx, plot, X(runStart.Value), X(s.Time));
+                        runStart = null;
+                    }
+                }
+                if (runStart is not null) FillBand(ctx, plot, X(runStart.Value), X(items[^1].Time));
+            }
+        }
+
+        // ----- grid + labels -----
+        var divisions = Math.Clamp(Math.Floor(plot.Height / LabelSpacingPx), 2, 8);
+
+        // Voltage: horizontal grid lines + labels on the left.
+        var vStep = NiceCeiling(vMax / divisions);
+        for (var v = 0.0; v <= vMax + vStep * 1e-6; v += vStep)
+        {
+            var y = YV(v);
+            ctx.DrawLine(GridPen, new Point(plot.Left, y), new Point(plot.Right, y));
+            DrawText(ctx, v.ToString("0.#", CultureInfo.CurrentCulture), VoltageBrush, new Point(plot.Left - 5, y), TextAnchor.Right);
+        }
+
+        // Current: own nice steps, labels + tick marks on the right.
+        var iStep = NiceCeiling(iMax / divisions);
+        var tickPen = new Pen(CurrentBrush, 1);
+        for (var i = 0.0; i <= iMax + iStep * 1e-6; i += iStep)
+        {
+            var y = YI(i);
+            ctx.DrawLine(tickPen, new Point(plot.Right, y), new Point(plot.Right + 4, y));
+            DrawText(ctx, i.ToString("0.0#", CultureInfo.CurrentCulture), CurrentBrush, new Point(plot.Right + 7, y), TextAnchor.Left);
+        }
+
+        // Time: vertical grid lines + labels at the bottom.
+        const int vLines = 6;
+        for (var k = 0; k <= vLines; k++)
+        {
+            var x = plot.Left + plot.Width * k / vLines;
+            ctx.DrawLine(GridPen, new Point(x, plot.Top), new Point(x, plot.Bottom));
+            var t = start + TimeSpan.FromTicks(window.Ticks * k / vLines);
+            var label = t.ToString(window.TotalMinutes > 10 ? "HH:mm" : "mm:ss");
+            DrawText(ctx, label, LabelBrush, new Point(x, plot.Bottom + 3), TextAnchor.TopCenter);
+        }
+        ctx.DrawRectangle(null, FramePen, plot);
+
+        if (items is not { Count: > 0 }) return;
+
+        // ----- traces -----
+        using (ctx.PushClip(plot))
+        {
+            ctx.DrawGeometry(null, new Pen(CurrentBrush, 1.5), BuildLine(items, first, X, s => YI(s.Current)));
+            ctx.DrawGeometry(null, new Pen(VoltageBrush, 1.5), BuildLine(items, first, X, s => YV(s.Voltage)));
+        }
+    }
+
+    private void FillBand(DrawingContext ctx, Rect plot, double x1, double x2)
+    {
+        if (x2 - x1 < 1) x2 = x1 + 1;
+        ctx.FillRectangle(CcBrush, new Rect(x1, plot.Top, x2 - x1, plot.Height));
+    }
+
+    private static StreamGeometry BuildLine(IReadOnlyList<MeasurementSample> items, int first,
+        Func<DateTime, double> x, Func<MeasurementSample, double> y)
+    {
+        var geo = new StreamGeometry();
+        using var g = geo.Open();
+        var started = false;
+        for (var k = first; k < items.Count; k++)
+        {
+            var pt = new Point(x(items[k].Time), y(items[k]));
+            if (!started) { g.BeginFigure(pt, false); started = true; }
+            else g.LineTo(pt);
+        }
+        if (started) g.EndFigure(false);
+        return geo;
+    }
+
+    private enum TextAnchor { Left, Right, TopCenter }
+
+    private static void DrawText(DrawingContext ctx, string text, IBrush brush, Point anchor, TextAnchor align)
+    {
+        var ft = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, LabelFace, 10, brush);
+        var p = align switch
+        {
+            TextAnchor.Left => new Point(anchor.X, anchor.Y - ft.Height / 2),
+            TextAnchor.Right => new Point(anchor.X - ft.Width, anchor.Y - ft.Height / 2),
+            _ => new Point(anchor.X - ft.Width / 2, anchor.Y),
+        };
+        ctx.DrawText(ft, p);
+    }
+
+    private static double NiceCeiling(double v)
+    {
+        var exp = Math.Pow(10, Math.Floor(Math.Log10(v)));
+        foreach (var step in new[] { 1, 2, 2.5, 5, 10 })
+            if (step * exp >= v) return step * exp;
+        return 10 * exp;
+    }
+}
