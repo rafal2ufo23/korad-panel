@@ -25,7 +25,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Connection = new ConnectionViewModel(_settings.Serial, AddLog);
         Connection.ConnectionChanged += (_, _) => SaveSettings();
         ControlPanel = new ControlPanelViewModel(Connection, AddLog, _settings.PollIntervalMs, _settings.ChartWindowSeconds,
-            new MemoryStore(_settings, () => _settingsService.Save(_settings)));
+            new MemoryStore(_settings, () => _settingsService.Save(_settings)), _settings.ChartAutoScale);
+        ControlPanel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ControlPanelViewModel.ChartAutoScale)) SaveSettings();
+        };
     }
 
     /// <summary>Design-time constructor.</summary>
@@ -66,6 +70,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _settings.Serial = Connection.BuildSettings();
         _settings.PollIntervalMs = ControlPanel.PollIntervalMs ?? _settings.PollIntervalMs;
         _settings.LogExpanded = LogExpanded;
+        _settings.ChartAutoScale = ControlPanel.ChartAutoScale;
         _settings.ChartWindowSeconds = ControlPanel.SelectedChartWindow.Value;
         _settingsService.Save(_settings);
     }

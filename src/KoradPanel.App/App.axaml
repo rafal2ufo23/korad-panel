@@ -63,7 +63,7 @@
           <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#AEB4BD" />
           <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed" Color="#AEB4BD" />
           <SolidColorBrush x:Key="ToggleButtonBorderBrushDisabled" Color="#D3D7DD" />
-          <SolidColorBrush x:Key="CheckBoxBorderBrushUnchecked" Color="#9AA1AB" />
+          <SolidColorBrush x:Key="CheckBoxBorderBrushUnchecked" Color="#D3D7DD" />
           <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedPointerOver" Color="#AEB4BD" />
           <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedPressed" Color="#AEB4BD" />
           <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedDisabled" Color="#D3D7DD" />
@@ -98,6 +98,11 @@
           <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#C6CBD2" />
           <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#C6CBD2" />
           <SolidColorBrush x:Key="SliderThumbFillBrush" Color="#FFFFFF" />
+          <!-- check box frame (the visible box): same as the input field borders -->
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#D3D7DD" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#AEB4BD" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#AEB4BD" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" Color="#D3D7DD" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="AppBackgroundBrush" Color="#18191B" />
@@ -141,7 +146,7 @@
           <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#4A4D53" />
           <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed" Color="#4A4D53" />
           <SolidColorBrush x:Key="ToggleButtonBorderBrushDisabled" Color="#36383C" />
-          <SolidColorBrush x:Key="CheckBoxBorderBrushUnchecked" Color="#5C6068" />
+          <SolidColorBrush x:Key="CheckBoxBorderBrushUnchecked" Color="#36383C" />
           <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedPointerOver" Color="#4A4D53" />
           <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedPressed" Color="#4A4D53" />
           <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedDisabled" Color="#36383C" />
@@ -176,6 +181,11 @@
           <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#575B62" />
           <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#575B62" />
           <SolidColorBrush x:Key="SliderThumbFillBrush" Color="#1D1E21" />
+          <!-- check box frame (the visible box): same as the input field borders -->
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#36383C" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#4A4D53" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#4A4D53" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" Color="#36383C" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>

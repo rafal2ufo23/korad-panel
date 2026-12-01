@@ -19,6 +19,9 @@ public sealed class AppSettings
     /// <summary>Visible time span of the charts.</summary>
     public int ChartWindowSeconds { get; set; } = 60;
 
+    /// <summary>Chart Y axes scaled to the data instead of the model's full range.</summary>
+    public bool ChartAutoScale { get; set; }
+
     /// <summary>Learned M1–M5 contents per device (see <see cref="MemoryStore"/>).</summary>
     public Dictionary<string, MemorySlot?[]> Memories { get; set; } = new();
 

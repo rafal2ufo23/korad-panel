@@ -24,8 +24,9 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     private readonly MemoryStore _memoryStore;
 
     public ControlPanelViewModel(ConnectionViewModel connection, LogSink log, int pollIntervalMs, int chartWindowSeconds,
-        MemoryStore memoryStore)
+        MemoryStore memoryStore, bool chartAutoScale = false)
     {
+        _chartAutoScale = chartAutoScale;
         _memoryStore = memoryStore;
         _connection = connection;
         _log = log;
