@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
@@ -98,6 +99,12 @@ public sealed class TrendChart : Control
 
     private void OnSamplesChanged(object? sender, EventArgs e) => InvalidateVisual();
 
+    // Displayed scale values; they follow the target values (model range, auto scale, time window)
+    // exponentially so that rescaling is animated instead of jumping.
+    private const double ScaleTimeConstant = 0.15;   // seconds (~95 % after 0.45 s)
+    private double _shownVMax = double.NaN, _shownIMax = double.NaN, _shownWindow = double.NaN;
+    private long _lastRenderTicks;
+
     public override void Render(DrawingContext ctx)
     {
         var bounds = new Rect(Bounds.Size);
@@ -108,8 +115,22 @@ public sealed class TrendChart : Control
         const double left = 46, right = 46, top = 10, bottom = 26;
         var plot = new Rect(left, top, Math.Max(10, bounds.Width - left - right), Math.Max(10, bounds.Height - top - bottom));
 
+        // ----- smooth scale changes -----
+        var animating = false;
+        var nowTicks = Stopwatch.GetTimestamp();
+        var dt = _lastRenderTicks == 0 ? 1.0 : Math.Min(0.1, Stopwatch.GetElapsedTime(_lastRenderTicks, nowTicks).TotalSeconds);
+        _lastRenderTicks = nowTicks;
+        double Ease(ref double shown, double target)
+        {
+            if (double.IsNaN(shown) || target <= 0) return shown = target;
+            shown += (target - shown) * (1 - Math.Exp(-dt / ScaleTimeConstant));
+            if (Math.Abs(shown - target) <= target * 0.002) shown = target;
+            else animating = true;
+            return shown;
+        }
+
         // ----- time range -----
-        var window = TimeSpan.FromSeconds(Math.Max(1, TimeWindowSeconds));
+        var window = TimeSpan.FromSeconds(Ease(ref _shownWindow, Math.Max(1, TimeWindowSeconds)));
         var items = Samples?.Items;
         var end = items is { Count: > 0 } ? items[^1].Time : DateTime.Now;
         if (end < DateTime.Now - window) end = DateTime.Now; // stale data – keep axis moving
@@ -128,6 +149,11 @@ public sealed class TrendChart : Control
             if (AutoScale || vMax <= 0) vMax = NiceCeiling(mv <= 0 ? 1 : mv * 1.1);
             if (AutoScale || iMax <= 0) iMax = NiceCeiling(mi <= 0 ? 0.1 : mi * 1.1);
         }
+        vMax = Ease(ref _shownVMax, vMax);
+        iMax = Ease(ref _shownIMax, iMax);
+        if (animating)
+            TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => InvalidateVisual());
+
         double YV(double v) => plot.Bottom - Math.Clamp(v / vMax, -0.05, 1.05) * plot.Height;
         double YI(double i) => plot.Bottom - Math.Clamp(i / iMax, -0.05, 1.05) * plot.Height;
 
