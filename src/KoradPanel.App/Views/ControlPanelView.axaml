@@ -42,7 +42,7 @@
 
   <DockPanel IsEnabled="{Binding IsActive}">
     <!-- ===== Readouts + setpoints ===== -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,0,0,12">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,0,0,6">
       <!-- Voltage -->
       <Border Grid.Column="0" Classes="card">
         <StackPanel Spacing="12">
@@ -137,7 +137,7 @@
 
     <!-- ===== Output / protections / memories =====
          Same two-column grid as the voltage/current row, so OUTPUT is as wide as VOLTAGE. -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,0,0,12">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*" ColumnSpacing="6" Margin="0,0,0,6">
       <!-- Output -->
       <Border Grid.Column="0" Classes="card">
         <StackPanel Spacing="12">
@@ -178,7 +178,7 @@
         </StackPanel>
       </Border>
 
-      <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
         <!-- Protections -->
         <Border Grid.Column="0" Classes="card">
           <StackPanel Spacing="10">

@@ -46,9 +46,9 @@
       </DockPanel>
     </Border>
 
-    <Grid Margin="12">
+    <Grid Margin="6">
       <!-- Right column: control panel + collapsible communication log -->
-      <Grid RowDefinitions="*,Auto" RowSpacing="12">
+      <Grid RowDefinitions="*,Auto" RowSpacing="6">
         <views:ControlPanelView Grid.Row="0" DataContext="{Binding ControlPanel}" ClipToBounds="True" />
 
         <Expander Grid.Row="1" IsExpanded="{Binding LogExpanded}" HorizontalAlignment="Stretch">
