@@ -9,6 +9,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
         Width="1360" Height="900" MinWidth="1000" MinHeight="680"
+        Icon="/Assets/icon.png"
         WindowStartupLocation="CenterScreen">
   <Design.DataContext>
     <vm:MainWindowViewModel />

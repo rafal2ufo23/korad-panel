@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="KoradPanel.App.Views.MessageDialog"
         Width="440" SizeToContent="Height" CanResize="False"
+        Icon="/Assets/icon.png"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Padding="16,12"

@@ -75,7 +75,7 @@ jobs:
           name="KoradPanel-${VERSION}-${{ matrix.rid }}"
           mkdir -p dist
           cd "$OUT_DIR"
-          rm -f *.pdb   # symbole natywnych bibliotek (SkiaSharp, HarfBuzz) - ~100 MB
+          rm -f *.pdb   # native library symbols (SkiaSharp, HarfBuzz) - ~100 MB
           if [[ "${{ matrix.rid }}" == win-* ]]; then
             zip -r -9 "$GITHUB_WORKSPACE/dist/$name.zip" .
           else
