@@ -119,10 +119,9 @@ jobs:
           git tag "$VERSION" "$GITHUB_SHA"
           git push origin "$VERSION"
 
-      - name: Create draft release
+      - name: Create release
         run: >
           gh release create "$VERSION" dist/*
-          --draft
           --title "KORAD Panel $VERSION"
           --generate-notes
           --verify-tag
