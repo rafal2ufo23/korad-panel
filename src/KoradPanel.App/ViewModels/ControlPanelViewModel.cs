@@ -52,7 +52,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(ModeText), nameof(IsCv), nameof(IsCc))]
     private KoradStatus? _status;
 
-    // Displays use the same culture (decimal separator) as the NumericUpDown input fields.
+    // Displays use the same culture as the NumericUpDown input fields (decimal dot, see Program.UseDotDecimalSeparator).
     private const string VoltageFormat = "00.00", CurrentFormat = "0.000";
     private static string Sep => CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
     private static string Fmt(double value, string format) => value.ToString(format, CultureInfo.CurrentCulture);
