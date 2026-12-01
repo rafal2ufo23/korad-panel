@@ -1,0 +1,27 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KoradPanel.App.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F3F4F6" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#DADDE2" />
+          <SolidColorBrush x:Key="StatusBarBrush" Color="#E7E9ED" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1E1F22" />
+          <SolidColorBrush x:Key="CardBrush" Color="#2B2D31" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#3C3F45" />
+          <SolidColorBrush x:Key="StatusBarBrush" Color="#25272B" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://KoradPanel/Styles/AppStyles.axaml" />
+  </Application.Styles>
+</Application>
