@@ -18,7 +18,7 @@
   <DockPanel>
     <!-- Top bar: connection status, connect + settings -->
     <Border DockPanel.Dock="Top" Padding="16,10"
-            Background="{DynamicResource CardBrush}"
+            Background="{DynamicResource TopBarBrush}"
             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
