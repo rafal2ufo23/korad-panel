@@ -307,6 +307,7 @@
     <Setter Property="LabelBrush" Value="{DynamicResource ChartLabelBrush}" />
     <Setter Property="VoltageBrush" Value="{DynamicResource ChartVoltageBrush}" />
     <Setter Property="CurrentBrush" Value="{DynamicResource ChartCurrentBrush}" />
+    <Setter Property="PowerBrush" Value="{DynamicResource ChartPowerBrush}" />
     <Setter Property="CcBrush" Value="{DynamicResource ChartCcBrush}" />
   </Style>
 </Styles>

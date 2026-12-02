@@ -183,6 +183,7 @@
   <sys:String x:Key="Chart.ExportTitle">Eksport pomiarów</sys:String>
   <sys:String x:Key="Chart.LegendV">Napięcie [V]</sys:String>
   <sys:String x:Key="Chart.LegendA">Prąd [A]</sys:String>
+  <sys:String x:Key="Chart.LegendP">Moc [W]</sys:String>
   <sys:String x:Key="Chart.LegendToggleTip">Kliknij, aby pokazać lub ukryć ten wykres</sys:String>
   <sys:String x:Key="Chart.LegendCC">Tryb CC</sys:String>
   <sys:String x:Key="Chart.Samples">{0} próbek</sys:String>

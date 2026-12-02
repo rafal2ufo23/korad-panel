@@ -194,6 +194,7 @@ T = {
  "Chart.ExportTitle": ("Export measurements", "Eksport pomiarów", "Messwerte exportieren"),
  "Chart.LegendV": ("Voltage [V]", "Napięcie [V]", "Spannung [V]"),
  "Chart.LegendA": ("Current [A]", "Prąd [A]", "Strom [A]"),
+ "Chart.LegendP": ("Power [W]", "Moc [W]", "Leistung [W]"),
  "Chart.LegendToggleTip": ("Click to show or hide this trace", "Kliknij, aby pokazać lub ukryć ten wykres", "Klicken, um diese Kurve ein- oder auszublenden"),
  "Chart.LegendCC": ("CC mode", "Tryb CC", "CC-Modus"),
  "Chart.Samples": ("{0} samples", "{0} próbek", "{0} Messwerte"),

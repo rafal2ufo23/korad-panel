@@ -28,9 +28,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             new MemoryStore(_settings, () => _settingsService.Save(_settings)), _settings.ChartAutoScale);
         Program = new ProgramTestViewModel(ControlPanel, Connection, AddLog);
         _showProgramPanel = _settings.ShowProgramPanel;
+        ControlPanel.ShowVoltageTrace = _settings.ChartShowVoltage;
+        ControlPanel.ShowCurrentTrace = _settings.ChartShowCurrent;
+        ControlPanel.ShowPowerTrace = _settings.ChartShowPower;
         ControlPanel.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(ControlPanelViewModel.ChartAutoScale)) SaveSettings();
+            if (e.PropertyName is nameof(ControlPanelViewModel.ChartAutoScale)
+                or nameof(ControlPanelViewModel.ShowVoltageTrace)
+                or nameof(ControlPanelViewModel.ShowCurrentTrace)
+                or nameof(ControlPanelViewModel.ShowPowerTrace))
+                SaveSettings();
         };
     }
 
@@ -79,6 +86,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _settings.LogExpanded = LogExpanded;
         _settings.ShowProgramPanel = ShowProgramPanel;
         _settings.ChartAutoScale = ControlPanel.ChartAutoScale;
+        _settings.ChartShowVoltage = ControlPanel.ShowVoltageTrace;
+        _settings.ChartShowCurrent = ControlPanel.ShowCurrentTrace;
+        _settings.ChartShowPower = ControlPanel.ShowPowerTrace;
         _settings.ChartWindowSeconds = ControlPanel.SelectedChartWindow.Value;
         _settingsService.Save(_settings);
     }

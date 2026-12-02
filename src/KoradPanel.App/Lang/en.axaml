@@ -183,6 +183,7 @@
   <sys:String x:Key="Chart.ExportTitle">Export measurements</sys:String>
   <sys:String x:Key="Chart.LegendV">Voltage [V]</sys:String>
   <sys:String x:Key="Chart.LegendA">Current [A]</sys:String>
+  <sys:String x:Key="Chart.LegendP">Power [W]</sys:String>
   <sys:String x:Key="Chart.LegendToggleTip">Click to show or hide this trace</sys:String>
   <sys:String x:Key="Chart.LegendCC">CC mode</sys:String>
   <sys:String x:Key="Chart.Samples">{0} samples</sys:String>

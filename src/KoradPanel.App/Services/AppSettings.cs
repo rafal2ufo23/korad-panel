@@ -31,6 +31,11 @@ public sealed class AppSettings
     /// <summary>Chart Y axes scaled to the data instead of the model's full range.</summary>
     public bool ChartAutoScale { get; set; }
 
+    /// <summary>Visible chart traces (toggled in the legend).</summary>
+    public bool ChartShowVoltage { get; set; } = true;
+    public bool ChartShowCurrent { get; set; } = true;
+    public bool ChartShowPower { get; set; }
+
     /// <summary>Learned M1–M5 contents per device (see <see cref="MemoryStore"/>).</summary>
     public Dictionary<string, MemorySlot?[]> Memories { get; set; } = new();
 

@@ -259,6 +259,7 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     /// <summary>Trace visibility, toggled by clicking the chart legend.</summary>
     [ObservableProperty] private bool _showVoltageTrace = true;
     [ObservableProperty] private bool _showCurrentTrace = true;
+    [ObservableProperty] private bool _showPowerTrace;   // power hidden by default
 
     /// <summary>Measurement history (chart + CSV export).</summary>
     public MeasurementBuffer Samples { get; } = new();
