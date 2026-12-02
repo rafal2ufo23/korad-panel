@@ -1,7 +1,7 @@
 # KORAD Panel
 
-Cross-platform (Windows / Linux / macOS) application for controlling KORAD KA/KD series
-laboratory power supplies (KA3005P, KD3005P and rebrands: Tenma, Velleman, RND…) — a replacement
+Cross-platform (Windows / Linux) application for controlling KORAD KA/KD series
+laboratory power supplies — a replacement
 for the manufacturer's original software.
 
 Technology: **.NET 10 + Avalonia UI 12** (MVVM, CommunityToolkit.Mvvm) — the cross-platform
@@ -29,7 +29,6 @@ dotnet run --project src/KoradPanel.App
 ```bash
 dotnet publish src/KoradPanel.App -c Release -r win-x64   --self-contained -p:PublishSingleFile=true
 dotnet publish src/KoradPanel.App -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true
-dotnet publish src/KoradPanel.App -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true
 ```
 
 ## Features
@@ -66,7 +65,7 @@ python3 tools/gen_lang.py
 New language: add a column to the table, the code to `Loc.Languages` (`Services/Loc.cs`) and a
 `Flag.<code>` flag to `Styles/Flags.axaml`.
 
-## Simulator (testing without a power supply, Linux/macOS)
+## Simulator (testing without a power supply, Linux)
 
 ```bash
 python3 tools/korad_sim.py   # prints the pseudo-terminal path, e.g. /dev/pts/3
@@ -95,7 +94,7 @@ sudo usermod -aG dialout $USER
 ```
 
 Settings are stored in `~/.config/KoradPanel/settings.json`
-(Windows: `%APPDATA%\KoradPanel`, macOS: `~/Library/Application Support/KoradPanel`).
+(Windows: `%APPDATA%\KoradPanel`).
 
 ## License
 

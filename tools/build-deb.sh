@@ -68,7 +68,7 @@ cat > "$STAGE/usr/share/metainfo/$APPSTREAM_ID.metainfo.xml" <<EOF
     <name>Rafał Kucharski</name>
   </developer>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <description>
     <p>
       Cross-platform application for controlling KORAD KA/KD series laboratory
