@@ -7,5 +7,7 @@
     <Version>0.1.0</Version>
     <Authors>Rafał Kucharski</Authors>
     <Product>KORAD Panel</Product>
+    <Copyright>Copyright (C) 2026 Rafał Kucharski</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
   </PropertyGroup>
 </Project>
