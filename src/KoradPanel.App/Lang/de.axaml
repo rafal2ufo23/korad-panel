@@ -39,6 +39,7 @@
   <sys:String x:Key="Log.Recalled">Speicher M{0} abgerufen.</sys:String>
   <sys:String x:Key="Log.Saved">Aktuelle Sollwerte in Speicher M{0} gespeichert.</sys:String>
   <sys:String x:Key="Log.Exported">{0} Messwerte in {1} gespeichert.</sys:String>
+  <sys:String x:Key="Err.Unexpected">Unerwarteter Fehler: {0} (Details in crash.log neben der Einstellungsdatei)</sys:String>
   <sys:String x:Key="Err.NoResponse">Keine Antwort vom Gerät.</sys:String>
   <sys:String x:Key="Err.Send">Senden von {0} fehlgeschlagen</sys:String>
   <sys:String x:Key="Err.ReadSetpoints">Sollwerte konnten nicht gelesen werden: {0}</sys:String>
@@ -48,6 +49,7 @@
   <sys:String x:Key="Err.OutputOff">Ausgang konnte nicht ausgeschaltet werden</sys:String>
   <sys:String x:Key="Err.Recall">Speicher konnte nicht abgerufen werden</sys:String>
   <sys:String x:Key="Err.Save">Speicher konnte nicht gespeichert werden</sys:String>
+  <sys:String x:Key="Err.Export">CSV-Export fehlgeschlagen: {0}</sys:String>
   <sys:String x:Key="Err.NoData">Keine Daten zum Exportieren.</sys:String>
   <sys:String x:Key="Parity.None">Keine</sys:String>
   <sys:String x:Key="Parity.Even">Gerade</sys:String>

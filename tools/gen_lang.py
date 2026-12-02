@@ -45,6 +45,7 @@ T = {
  "Log.Recalled": ("Memory M{0} recalled.", "Przywołano pamięć M{0}.", "Speicher M{0} abgerufen."),
  "Log.Saved": ("Current setpoints saved to memory M{0}.", "Zapisano bieżące nastawy w pamięci M{0}.", "Aktuelle Sollwerte in Speicher M{0} gespeichert."),
  "Log.Exported": ("Saved {0} samples to {1}.", "Zapisano {0} próbek do {1}.", "{0} Messwerte in {1} gespeichert."),
+ "Err.Unexpected": ("Unexpected error: {0} (details in crash.log next to the settings file)", "Nieoczekiwany błąd: {0} (szczegóły w crash.log obok pliku ustawień)", "Unerwarteter Fehler: {0} (Details in crash.log neben der Einstellungsdatei)"),
  "Err.NoResponse": ("No response from the device.", "Brak odpowiedzi urządzenia.", "Keine Antwort vom Gerät."),
  "Err.Send": ("Failed to send {0}", "Nie udało się wysłać {0}", "Senden von {0} fehlgeschlagen"),
  "Err.ReadSetpoints": ("Failed to read setpoints: {0}", "Nie udało się odczytać nastaw: {0}", "Sollwerte konnten nicht gelesen werden: {0}"),
@@ -54,6 +55,7 @@ T = {
  "Err.OutputOff": ("Failed to switch the output off", "Nie udało się wyłączyć wyjścia", "Ausgang konnte nicht ausgeschaltet werden"),
  "Err.Recall": ("Failed to recall the memory", "Nie udało się przywołać pamięci", "Speicher konnte nicht abgerufen werden"),
  "Err.Save": ("Failed to save the memory", "Nie udało się zapisać pamięci", "Speicher konnte nicht gespeichert werden"),
+ "Err.Export": ("CSV export failed: {0}", "Eksport CSV nie powiódł się: {0}", "CSV-Export fehlgeschlagen: {0}"),
  "Err.NoData": ("No data to export.", "Brak danych do eksportu.", "Keine Daten zum Exportieren."),
  # ---- serial options
  "Parity.None": ("None", "Brak", "Keine"),

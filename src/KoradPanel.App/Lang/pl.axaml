@@ -39,6 +39,7 @@
   <sys:String x:Key="Log.Recalled">Przywołano pamięć M{0}.</sys:String>
   <sys:String x:Key="Log.Saved">Zapisano bieżące nastawy w pamięci M{0}.</sys:String>
   <sys:String x:Key="Log.Exported">Zapisano {0} próbek do {1}.</sys:String>
+  <sys:String x:Key="Err.Unexpected">Nieoczekiwany błąd: {0} (szczegóły w crash.log obok pliku ustawień)</sys:String>
   <sys:String x:Key="Err.NoResponse">Brak odpowiedzi urządzenia.</sys:String>
   <sys:String x:Key="Err.Send">Nie udało się wysłać {0}</sys:String>
   <sys:String x:Key="Err.ReadSetpoints">Nie udało się odczytać nastaw: {0}</sys:String>
@@ -48,6 +49,7 @@
   <sys:String x:Key="Err.OutputOff">Nie udało się wyłączyć wyjścia</sys:String>
   <sys:String x:Key="Err.Recall">Nie udało się przywołać pamięci</sys:String>
   <sys:String x:Key="Err.Save">Nie udało się zapisać pamięci</sys:String>
+  <sys:String x:Key="Err.Export">Eksport CSV nie powiódł się: {0}</sys:String>
   <sys:String x:Key="Err.NoData">Brak danych do eksportu.</sys:String>
   <sys:String x:Key="Parity.None">Brak</sys:String>
   <sys:String x:Key="Parity.Even">Parzysta</sys:String>

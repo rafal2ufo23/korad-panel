@@ -21,6 +21,7 @@ public partial class App : Application
         {
             var settings = new SettingsService();
             var vm = new MainWindowViewModel(settings);
+            ErrorHandling.InstallUiHandler(ex => vm.AddLog(LogKind.Error, Loc.F("Err.Unexpected", Loc.Error(ex))));
             desktop.MainWindow = new MainWindow { DataContext = vm };
             desktop.ShutdownRequested += (_, _) => vm.Shutdown();
         }

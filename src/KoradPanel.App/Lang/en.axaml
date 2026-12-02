@@ -39,6 +39,7 @@
   <sys:String x:Key="Log.Recalled">Memory M{0} recalled.</sys:String>
   <sys:String x:Key="Log.Saved">Current setpoints saved to memory M{0}.</sys:String>
   <sys:String x:Key="Log.Exported">Saved {0} samples to {1}.</sys:String>
+  <sys:String x:Key="Err.Unexpected">Unexpected error: {0} (details in crash.log next to the settings file)</sys:String>
   <sys:String x:Key="Err.NoResponse">No response from the device.</sys:String>
   <sys:String x:Key="Err.Send">Failed to send {0}</sys:String>
   <sys:String x:Key="Err.ReadSetpoints">Failed to read setpoints: {0}</sys:String>
@@ -48,6 +49,7 @@
   <sys:String x:Key="Err.OutputOff">Failed to switch the output off</sys:String>
   <sys:String x:Key="Err.Recall">Failed to recall the memory</sys:String>
   <sys:String x:Key="Err.Save">Failed to save the memory</sys:String>
+  <sys:String x:Key="Err.Export">CSV export failed: {0}</sys:String>
   <sys:String x:Key="Err.NoData">No data to export.</sys:String>
   <sys:String x:Key="Parity.None">None</sys:String>
   <sys:String x:Key="Parity.Even">Even</sys:String>

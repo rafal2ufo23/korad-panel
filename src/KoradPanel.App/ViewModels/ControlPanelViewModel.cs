@@ -271,7 +271,21 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
     public Func<string, Task<Stream?>>? SaveFileDialog { get; set; }
 
     // ---------- connection lifecycle ----------
+    // async void event handler: every exception must be handled here, otherwise it would reach
+    // the dispatcher (logged by ErrorHandling, but the panel would be left half-initialised).
     private async void OnConnectionChanged(object? sender, EventArgs e)
+    {
+        try
+        {
+            await OnConnectionChangedCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            _log(LogKind.Error, Loc.F("Err.ReadSetpoints", Loc.Error(ex)));
+        }
+    }
+
+    private async Task OnConnectionChangedCoreAsync()
     {
         StopPolling();
         IsActive = _connection.IsConnected;
@@ -357,12 +371,8 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
             catch when (ct.IsCancellationRequested || !_connection.IsConnected) { break; } // user disconnected mid-query
             catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException)
             {
-                Dispatcher.UIThread.Post(() =>
-                {
-                    if (!_connection.IsConnected) return;
-                    _log(LogKind.Error, Loc.F("Log.PortLost", Loc.Error(ex)));
-                    _connection.Disconnect();
-                });
+                // Port gone: the transport reports ConnectionLost and the connection view model
+                // logs it and disconnects (which cancels this loop).
                 break;
             }
             catch (Exception ex)
@@ -522,23 +532,30 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         // are not exported.
         var snapshot = Samples.Items.ToList();
         var name = $"korad_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
-        await using var stream = await SaveFileDialog(name);
-        if (stream is null) return;
-
-        var inv = CultureInfo.InvariantCulture;
-        await using var w = new StreamWriter(stream, new UTF8Encoding(false));
-        await w.WriteLineAsync("time,voltage_V,current_A,power_W,mode,output");
-        foreach (var s in snapshot)
+        try
         {
-            await w.WriteLineAsync(string.Join(',',
-                s.Time.ToString("yyyy-MM-dd HH:mm:ss.fff", inv),
-                s.Voltage.ToString("0.00", inv),
-                s.Current.ToString("0.000", inv),
-                (s.Voltage * s.Current).ToString("0.000", inv),
-                s.Mode == RegulationMode.ConstantVoltage ? "CV" : "CC",
-                s.OutputOn ? "1" : "0"));
+            await using var stream = await SaveFileDialog(name);
+            if (stream is null) return;
+
+            var inv = CultureInfo.InvariantCulture;
+            await using var w = new StreamWriter(stream, new UTF8Encoding(false));
+            await w.WriteLineAsync("time,voltage_V,current_A,power_W,mode,output");
+            foreach (var s in snapshot)
+            {
+                await w.WriteLineAsync(string.Join(',',
+                    s.Time.ToString("yyyy-MM-dd HH:mm:ss.fff", inv),
+                    s.Voltage.ToString("0.00", inv),
+                    s.Current.ToString("0.000", inv),
+                    (s.Voltage * s.Current).ToString("0.000", inv),
+                    s.Mode == RegulationMode.ConstantVoltage ? "CV" : "CC",
+                    s.OutputOn ? "1" : "0"));
+            }
+            _log(LogKind.Info, Loc.F("Log.Exported", snapshot.Count, name));
         }
-        _log(LogKind.Info, Loc.F("Log.Exported", snapshot.Count, name));
+        catch (Exception ex)   // file not writable, disk full, …
+        {
+            _log(LogKind.Error, Loc.F("Err.Export", ex.Message));
+        }
     }
 
     /// <summary>Runs a manual command (ignored while disconnected or while the programmed test runs).</summary>

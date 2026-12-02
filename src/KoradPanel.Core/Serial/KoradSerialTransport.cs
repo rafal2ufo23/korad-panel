@@ -58,6 +58,9 @@ public sealed class KoradSerialTransport : IDisposable
             throw new ArgumentException("No serial port selected.", nameof(settings));
 
         Close();
+        // Reopening right after closing: give the previous handle a moment to be released
+        // (it may never finish when the old device vanished – then the new open simply proceeds).
+        _closing?.Wait(TimeSpan.FromSeconds(1));
         Settings = settings.Clone();
         var port = new SerialPort(settings.PortName, settings.BaudRate, settings.Parity, settings.DataBits, settings.StopBits)
         {
@@ -74,13 +77,61 @@ public sealed class KoradSerialTransport : IDisposable
         _port = port;
     }
 
+    /// <summary>
+    /// Closes the port without blocking the caller. On Linux, SerialPort.Close/Dispose can hang forever
+    /// (or throw) when the device has disappeared (USB power supply switched off), so the handle is
+    /// released on a worker thread and any error is ignored.
+    /// </summary>
     public void Close()
     {
         var p = _port;
         _port = null;
+        _lostRaised = false;
         if (p is null) return;
-        try { if (p.IsOpen) p.Close(); } catch { /* ignore */ }
-        p.Dispose();
+        _closing = Task.Run(() =>
+        {
+            try { if (p.IsOpen) p.Close(); } catch { /* device gone */ }
+            try { p.Dispose(); } catch { /* device gone */ }
+        });
+    }
+
+    /// <summary>
+    /// Raised once (on a worker thread) when the connection is lost: I/O errors, the port closed by
+    /// the system, or the device file disappeared (USB device switched off / unplugged).
+    /// Not raised for <see cref="Close"/> called by the application.
+    /// </summary>
+    public event EventHandler<Exception>? ConnectionLost;
+
+    private volatile bool _lostRaised;
+    private Task? _closing;
+
+    private bool IsConnectionError(Exception ex) => ex switch
+    {
+        IOException or UnauthorizedAccessException or InvalidOperationException => true,   // incl. ObjectDisposedException
+        TimeoutException => !PortExists(),   // silence only means "lost" when the device is gone
+        _ => false,
+    };
+
+    /// <summary>True while the port's device still exists in the system.</summary>
+    private bool PortExists()
+    {
+        var name = Settings.PortName;
+        if (string.IsNullOrEmpty(name)) return false;
+        try
+        {
+            return OperatingSystem.IsWindows()
+                ? SerialPort.GetPortNames().Contains(name, StringComparer.OrdinalIgnoreCase)
+                : File.Exists(name);
+        }
+        catch { return true; }
+    }
+
+    private void ReportLost(Exception ex)
+    {
+        if (_port is null || _lostRaised) return;   // closed by the application / already reported
+        _lostRaised = true;
+        var handler = ConnectionLost;
+        if (handler is not null) _ = Task.Run(() => handler(this, ex));
     }
 
     public Task SendAsync(string command, CancellationToken ct = default) =>
@@ -116,6 +167,11 @@ public sealed class KoradSerialTransport : IDisposable
             var wait = _lastWasWriteOnly ? Settings.CommandDelayMs - (int)_sinceLastCommand.ElapsedMilliseconds : 0;
             if (wait > 0) await Task.Delay(wait, ct).ConfigureAwait(false);
             return await Task.Run(() => action(background), ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException && IsConnectionError(ex))
+        {
+            ReportLost(ex);
+            throw;
         }
         finally
         {

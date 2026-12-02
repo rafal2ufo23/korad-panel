@@ -22,6 +22,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         _log = log;
         Transport = new KoradSerialTransport();
         Transport.Traffic += OnTraffic;
+        Transport.ConnectionLost += OnConnectionLost;
         PowerSupply = new KoradPowerSupply(Transport);
 
         _selectedParity = ParityOptions[0];
@@ -317,6 +318,10 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         {
             _log(LogKind.Info, Loc.T("Log.ScanCancelled"));
         }
+        catch (Exception ex)
+        {
+            _log(LogKind.Error, Loc.Error(ex));
+        }
         finally
         {
             _scanCts.Dispose();
@@ -353,6 +358,15 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         if (port is not null) SelectedPort = port;
     }
 
+    /// <summary>The device disappeared or the port failed (e.g. power supply switched off): disconnect cleanly.</summary>
+    private void OnConnectionLost(object? sender, Exception ex) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!IsConnected) return;
+            _log(LogKind.Error, Loc.F("Log.PortLost", Loc.Error(ex)));
+            Disconnect();
+        });
+
     private void OnTraffic(object? sender, TrafficEvent e) =>
         Dispatcher.UIThread.Post(() => _log(e.Direction == TrafficDirection.Tx ? LogKind.Tx : LogKind.Rx, FormatTraffic(e), e.IsBackground));
 
@@ -368,6 +382,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
         _portWatcher.Stop();
         _scanCts?.Cancel();
         Transport.Traffic -= OnTraffic;
+        Transport.ConnectionLost -= OnConnectionLost;
         Transport.Dispose();
     }
 }

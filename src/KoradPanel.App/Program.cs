@@ -8,6 +8,7 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        Services.ErrorHandling.InstallProcessHandlers();
         UseDotDecimalSeparator();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
