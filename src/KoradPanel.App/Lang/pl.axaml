@@ -10,7 +10,6 @@
   <sys:String x:Key="Conn.DisconnectedSelectPort">Rozłączono — wybierz port w ustawieniach</sys:String>
   <sys:String x:Key="Conn.Disconnected">Rozłączono</sys:String>
   <sys:String x:Key="Conn.ManualPort">wpisany ręcznie</sys:String>
-  <sys:String x:Key="Conn.Connecting">Łączenie…</sys:String>
   <sys:String x:Key="Conn.Searching">Szukanie: {0}</sys:String>
   <sys:String x:Key="Log.Title">DZIENNIK KOMUNIKACJI</sys:String>
   <sys:String x:Key="Log.Frames">Ramki TX/RX</sys:String>
@@ -21,7 +20,8 @@
   <sys:String x:Key="Log.Ports">Porty: {0}</sys:String>
   <sys:String x:Key="Log.PortOpened">Otwarto port {0}.</sys:String>
   <sys:String x:Key="Log.Device">Urządzenie: {0}</sys:String>
-  <sys:String x:Key="Log.NoIdn">Port otwarty, ale urządzenie nie odpowiada na *IDN? — sprawdź prędkość i kabel.</sys:String>
+  <sys:String x:Key="Log.NoIdn">Brak zasilacza na {0}: urządzenie nie odpowiada na *IDN? — sprawdź port, prędkość i kabel. Port zamknięty.</sys:String>
+  <sys:String x:Key="Log.UnknownDevice">Nierozpoznany model — urządzenie może nie być zasilaczem zgodnym z KORAD.</sys:String>
   <sys:String x:Key="Log.OpenFailed">Nie można otworzyć {0}: {1}</sys:String>
   <sys:String x:Key="Log.HintLinux">Wskazówka: port może być zajęty przez inny program albo brak uprawnień — dodaj użytkownika do grupy 'dialout' (sudo usermod -aG dialout $USER) i zaloguj się ponownie.</sys:String>
   <sys:String x:Key="Log.HintOther">Wskazówka: port jest prawdopodobnie zajęty przez inny program (np. oryginalne oprogramowanie KORAD).</sys:String>

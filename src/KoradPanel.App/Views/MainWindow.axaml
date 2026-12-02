@@ -43,8 +43,6 @@
             <TextBlock Text="{Binding Connection.StatusDetails}" Classes="muted"
                        IsVisible="{Binding Connection.StatusDetails, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
-          <TextBlock Text="{Binding Connection.BusyText}" Classes="muted"
-                     IsVisible="{Binding Connection.IsBusy}" />
         </StackPanel>
       </DockPanel>
     </Border>

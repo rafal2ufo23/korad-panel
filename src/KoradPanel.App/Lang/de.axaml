@@ -10,7 +10,6 @@
   <sys:String x:Key="Conn.DisconnectedSelectPort">Getrennt — Port in den Einstellungen wählen</sys:String>
   <sys:String x:Key="Conn.Disconnected">Getrennt</sys:String>
   <sys:String x:Key="Conn.ManualPort">manuell eingegeben</sys:String>
-  <sys:String x:Key="Conn.Connecting">Verbinde…</sys:String>
   <sys:String x:Key="Conn.Searching">Suche: {0}</sys:String>
   <sys:String x:Key="Log.Title">KOMMUNIKATIONSPROTOKOLL</sys:String>
   <sys:String x:Key="Log.Frames">TX/RX-Frames</sys:String>
@@ -21,7 +20,8 @@
   <sys:String x:Key="Log.Ports">Ports: {0}</sys:String>
   <sys:String x:Key="Log.PortOpened">Port {0} geöffnet.</sys:String>
   <sys:String x:Key="Log.Device">Gerät: {0}</sys:String>
-  <sys:String x:Key="Log.NoIdn">Port geöffnet, aber das Gerät antwortet nicht auf *IDN? — Baudrate und Kabel prüfen.</sys:String>
+  <sys:String x:Key="Log.NoIdn">Kein Netzgerät an {0}: das Gerät antwortet nicht auf *IDN? — Port, Baudrate und Kabel prüfen. Port geschlossen.</sys:String>
+  <sys:String x:Key="Log.UnknownDevice">Unbekanntes Modell — das Gerät ist möglicherweise kein KORAD-kompatibles Netzgerät.</sys:String>
   <sys:String x:Key="Log.OpenFailed">{0} kann nicht geöffnet werden: {1}</sys:String>
   <sys:String x:Key="Log.HintLinux">Hinweis: Der Port wird evtl. von einem anderen Programm verwendet oder es fehlen Rechte — Benutzer zur Gruppe 'dialout' hinzufügen (sudo usermod -aG dialout $USER) und neu anmelden.</sys:String>
   <sys:String x:Key="Log.HintOther">Hinweis: Der Port wird wahrscheinlich von einem anderen Programm verwendet (z. B. der Original-KORAD-Software).</sys:String>

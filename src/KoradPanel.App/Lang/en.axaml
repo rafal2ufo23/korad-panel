@@ -10,7 +10,6 @@
   <sys:String x:Key="Conn.DisconnectedSelectPort">Disconnected — select a port in Settings</sys:String>
   <sys:String x:Key="Conn.Disconnected">Disconnected</sys:String>
   <sys:String x:Key="Conn.ManualPort">entered manually</sys:String>
-  <sys:String x:Key="Conn.Connecting">Connecting…</sys:String>
   <sys:String x:Key="Conn.Searching">Searching: {0}</sys:String>
   <sys:String x:Key="Log.Title">COMMUNICATION LOG</sys:String>
   <sys:String x:Key="Log.Frames">TX/RX frames</sys:String>
@@ -21,7 +20,8 @@
   <sys:String x:Key="Log.Ports">Ports: {0}</sys:String>
   <sys:String x:Key="Log.PortOpened">Port {0} opened.</sys:String>
   <sys:String x:Key="Log.Device">Device: {0}</sys:String>
-  <sys:String x:Key="Log.NoIdn">Port open, but the device does not respond to *IDN? — check the baud rate and the cable.</sys:String>
+  <sys:String x:Key="Log.NoIdn">No power supply on {0}: the device does not respond to *IDN? — check the port, baud rate and cable. Port closed.</sys:String>
+  <sys:String x:Key="Log.UnknownDevice">Unrecognised model — the device may not be a KORAD-compatible power supply.</sys:String>
   <sys:String x:Key="Log.OpenFailed">Cannot open {0}: {1}</sys:String>
   <sys:String x:Key="Log.HintLinux">Hint: the port may be used by another program or you lack permissions — add your user to the 'dialout' group (sudo usermod -aG dialout $USER) and log in again.</sys:String>
   <sys:String x:Key="Log.HintOther">Hint: the port is probably used by another program (e.g. the original KORAD software).</sys:String>

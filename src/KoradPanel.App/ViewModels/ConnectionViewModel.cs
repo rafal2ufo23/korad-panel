@@ -213,23 +213,26 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 
         var settings = BuildSettings();
         IsBusy = true;
-        BusyText = Loc.T("Conn.Connecting");
         try
         {
             await Task.Run(() => Transport.Open(settings));
-            IsConnected = true;
             _log(LogKind.Info, Loc.F("Log.PortOpened", settings));
 
-            try
+            // Only a device that answers *IDN? counts as connected: any serial port (a modem,
+            // an audio interface's MIDI/UART, a different instrument) can be opened.
+            var idn = await IdentifyWithRetryAsync();
+            if (idn is null)
             {
-                DeviceIdentity = await PowerSupply.GetIdentityAsync();
-                _log(LogKind.Info, Loc.F("Log.Device", DeviceIdentity));
+                Transport.Close();
+                _log(LogKind.Error, Loc.F("Log.NoIdn", settings.PortName));
+                return;
             }
-            catch (TimeoutException)
-            {
-                DeviceIdentity = null;
-                _log(LogKind.Error, Loc.T("Log.NoIdn"));
-            }
+
+            DeviceIdentity = idn;
+            IsConnected = true;
+            _log(LogKind.Info, Loc.F("Log.Device", idn));
+            if (!KoradDetector.LooksLikeKorad(idn))
+                _log(LogKind.Info, Loc.T("Log.UnknownDevice"));
 
             ConnectionChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -248,6 +251,23 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
             IsBusy = false;
             BusyText = null;
         }
+    }
+
+    /// <summary>Returns the *IDN? reply, or null when the device stays silent or answers with garbage.
+    /// Asked twice: the first command after opening the port is occasionally lost.</summary>
+    private async Task<string?> IdentifyWithRetryAsync()
+    {
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            try
+            {
+                var idn = (await PowerSupply.GetIdentityAsync()).Trim();
+                if (idn.Length >= 3 && idn.All(c => c >= ' ' && c < (char)127)) return idn;
+            }
+            catch (TimeoutException) { }
+            catch (InvalidDataException) { }
+        }
+        return null;
     }
 
     public void Disconnect()
