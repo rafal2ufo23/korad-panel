@@ -16,6 +16,8 @@ public partial class MainWindow : Window
             if (DataContext is MainWindowViewModel vm)
             {
                 vm.Log.CollectionChanged += OnLogChanged;
+                vm.Connection.ShowErrorDialog = (title, message) =>
+                    MessageDialog.ShowAsync(this, title, message, new DialogButton(Loc.T("Dlg.Ok"), "ok", IsDefault: true, IsCancel: true));
                 vm.PropertyChanged += (_, e) =>
                 {
                     // After expanding the log show the newest entries.

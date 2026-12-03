@@ -20,7 +20,8 @@
   <sys:String x:Key="Log.Ports">Ports: {0}</sys:String>
   <sys:String x:Key="Log.PortOpened">Port {0} geöffnet.</sys:String>
   <sys:String x:Key="Log.Device">Gerät: {0}</sys:String>
-  <sys:String x:Key="Log.NoIdn">Kein Netzgerät an {0}: das Gerät antwortet nicht auf *IDN? — Port, Baudrate und Kabel prüfen. Port geschlossen.</sys:String>
+  <sys:String x:Key="Conn.FailedTitle">Verbindung fehlgeschlagen</sys:String>
+  <sys:String x:Key="Log.NoIdn">Kein Netzgerät an {0}: das Gerät antwortet nicht — Port, Baudrate und Kabel prüfen.</sys:String>
   <sys:String x:Key="Log.UnknownDevice">Unbekanntes Modell — das Gerät ist möglicherweise kein KORAD-kompatibles Netzgerät.</sys:String>
   <sys:String x:Key="Log.OpenFailed">{0} kann nicht geöffnet werden: {1}</sys:String>
   <sys:String x:Key="Log.HintLinux">Hinweis: Der Port wird evtl. von einem anderen Programm verwendet oder es fehlen Rechte — Benutzer zur Gruppe 'dialout' hinzufügen (sudo usermod -aG dialout $USER) und neu anmelden.</sys:String>
@@ -154,6 +155,7 @@
   <sys:String x:Key="Prog.FileError">Fehler in der Programmdatei: {0}</sys:String>
   <sys:String x:Key="Prog.ClearChartTitle">Programmstart</sys:String>
   <sys:String x:Key="Prog.ClearChartMessage">Diagramm vor dem Programmstart leeren?</sys:String>
+  <sys:String x:Key="Dlg.Ok">OK</sys:String>
   <sys:String x:Key="Dlg.Yes">Ja</sys:String>
   <sys:String x:Key="Dlg.No">Nein</sys:String>
   <sys:String x:Key="Dlg.Save">Speichern</sys:String>

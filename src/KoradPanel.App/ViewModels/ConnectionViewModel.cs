@@ -200,6 +200,16 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
                 : Loc.F("Log.Ports", string.Join(", ", Ports.Select(p => p.PortName))));
     }
 
+    /// <summary>Shows an error message box (title, message); set by the main window.</summary>
+    public Func<string, string, Task>? ShowErrorDialog { get; set; }
+
+    private async Task ReportConnectFailedAsync(string message)
+    {
+        if (ShowErrorDialog is null) return;
+        try { await ShowErrorDialog(Loc.T("Conn.FailedTitle"), message); }
+        catch (Exception ex) { _log(LogKind.Error, Loc.F("Err.Unexpected", ex.Message)); }
+    }
+
     private bool CanConnect() => !IsBusy && (IsConnected || SelectedPort is not null);
 
     [RelayCommand(CanExecute = nameof(CanConnect))]
@@ -213,6 +223,7 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
 
         var settings = BuildSettings();
         IsBusy = true;
+        string? failure = null;
         try
         {
             await Task.Run(() => Transport.Open(settings));
@@ -224,33 +235,39 @@ public sealed partial class ConnectionViewModel : ViewModelBase, IDisposable
             if (idn is null)
             {
                 Transport.Close();
-                _log(LogKind.Error, Loc.F("Log.NoIdn", settings.PortName));
-                return;
+                failure = Loc.F("Log.NoIdn", settings.PortName);
+                _log(LogKind.Error, failure);
             }
+            else
+            {
+                DeviceIdentity = idn;
+                IsConnected = true;
+                _log(LogKind.Info, Loc.F("Log.Device", idn));
+                if (!KoradDetector.LooksLikeKorad(idn))
+                    _log(LogKind.Info, Loc.T("Log.UnknownDevice"));
 
-            DeviceIdentity = idn;
-            IsConnected = true;
-            _log(LogKind.Info, Loc.F("Log.Device", idn));
-            if (!KoradDetector.LooksLikeKorad(idn))
-                _log(LogKind.Info, Loc.T("Log.UnknownDevice"));
-
-            ConnectionChanged?.Invoke(this, EventArgs.Empty);
+                ConnectionChanged?.Invoke(this, EventArgs.Empty);
+            }
         }
         catch (Exception ex)
         {
             Transport.Close();
             IsConnected = false;
-            _log(LogKind.Error, Loc.F("Log.OpenFailed", settings.PortName, Loc.Error(ex)));
+            failure = Loc.F("Log.OpenFailed", settings.PortName, Loc.Error(ex));
+            _log(LogKind.Error, failure);
             if (ex is UnauthorizedAccessException)
-                _log(LogKind.Info, OperatingSystem.IsLinux()
-                    ? Loc.T("Log.HintLinux")
-                    : Loc.T("Log.HintOther"));
+            {
+                var hint = OperatingSystem.IsLinux() ? Loc.T("Log.HintLinux") : Loc.T("Log.HintOther");
+                _log(LogKind.Info, hint);
+                failure += "\n\n" + hint;
+            }
         }
         finally
         {
             IsBusy = false;
             BusyText = null;
         }
+        if (failure is not null) await ReportConnectFailedAsync(failure);
     }
 
     /// <summary>Returns the *IDN? reply, or null when the device stays silent or answers with garbage.

@@ -20,7 +20,8 @@
   <sys:String x:Key="Log.Ports">Porty: {0}</sys:String>
   <sys:String x:Key="Log.PortOpened">Otwarto port {0}.</sys:String>
   <sys:String x:Key="Log.Device">Urządzenie: {0}</sys:String>
-  <sys:String x:Key="Log.NoIdn">Brak zasilacza na {0}: urządzenie nie odpowiada na *IDN? — sprawdź port, prędkość i kabel. Port zamknięty.</sys:String>
+  <sys:String x:Key="Conn.FailedTitle">Nie udało się połączyć</sys:String>
+  <sys:String x:Key="Log.NoIdn">Brak zasilacza na {0}: urządzenie nie odpowiada — sprawdź port, prędkość i kabel.</sys:String>
   <sys:String x:Key="Log.UnknownDevice">Nierozpoznany model — urządzenie może nie być zasilaczem zgodnym z KORAD.</sys:String>
   <sys:String x:Key="Log.OpenFailed">Nie można otworzyć {0}: {1}</sys:String>
   <sys:String x:Key="Log.HintLinux">Wskazówka: port może być zajęty przez inny program albo brak uprawnień — dodaj użytkownika do grupy 'dialout' (sudo usermod -aG dialout $USER) i zaloguj się ponownie.</sys:String>
@@ -154,6 +155,7 @@
   <sys:String x:Key="Prog.FileError">Błąd pliku programu: {0}</sys:String>
   <sys:String x:Key="Prog.ClearChartTitle">Start programu</sys:String>
   <sys:String x:Key="Prog.ClearChartMessage">Wyczyścić wykres przed uruchomieniem programu?</sys:String>
+  <sys:String x:Key="Dlg.Ok">OK</sys:String>
   <sys:String x:Key="Dlg.Yes">Tak</sys:String>
   <sys:String x:Key="Dlg.No">Nie</sys:String>
   <sys:String x:Key="Dlg.Save">Zapisz</sys:String>

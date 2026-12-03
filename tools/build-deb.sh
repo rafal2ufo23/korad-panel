@@ -3,8 +3,7 @@
 #
 # Usage: tools/build-deb.sh <publish_dir> <version> <output_dir>
 # Example:
-#   dotnet publish src/KoradPanel.App -c Release -r linux-x64 --self-contained \
-#     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/linux-x64
+#   dotnet publish src/KoradPanel.App -c Release -r linux-x64 --self-contained -o publish/linux-x64
 #   tools/build-deb.sh publish/linux-x64 0.1.0.1 dist
 set -euo pipefail
 
@@ -98,6 +97,7 @@ chmod 755 "$STAGE"
 find "$STAGE" -type d -exec chmod 755 {} +
 find "$STAGE" -type f -exec chmod 644 {} +
 chmod 755 "$STAGE$INSTALL_DIR/KoradPanel"
+[ -f "$STAGE$INSTALL_DIR/createdump" ] && chmod 755 "$STAGE$INSTALL_DIR/createdump"   # .NET crash dump helper
 
 INSTALLED_SIZE=$(du -sk "$STAGE" | cut -f1)
 

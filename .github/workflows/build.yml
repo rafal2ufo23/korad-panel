@@ -65,8 +65,6 @@ jobs:
           --self-contained true
           --no-restore
           --output ${{ env.OUT_DIR }}
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
           -p:DebugType=none
           -p:Version=${{ env.VERSION }}
 
