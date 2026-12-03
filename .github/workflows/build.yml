@@ -94,3 +94,29 @@ jobs:
           name: KoradPanel-${{ matrix.rid }}
           path: dist/*
           if-no-files-found: error
+
+  tag:
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # create the version tag
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Tag commit with the version
+        run: |
+          # on 404 gh prints the error JSON to stdout, so only use the output when the call succeeds
+          if ! existing=$(gh api "repos/$REPO/git/ref/tags/$VERSION" --jq .object.sha 2>/dev/null); then
+            existing=""
+          fi
+          if [ -z "$existing" ]; then
+            gh api "repos/$REPO/git/refs" -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" > /dev/null
+            echo "Tagged $GITHUB_SHA as $VERSION"
+          elif [ "$existing" = "$GITHUB_SHA" ]; then
+            echo "Tag $VERSION already points to $GITHUB_SHA (re-run)"
+          else
+            echo "::error::Tag $VERSION already exists on another commit ($existing)"
+            exit 1
+          fi

@@ -12,7 +12,7 @@ on:
         default: ""
 
 permissions:
-  contents: write   # create the tag and the release
+  contents: write   # create the release (and the tag, for builds made before Build tagged its commits)
   actions: read     # read the build run and download its artifacts
 
 concurrency:
