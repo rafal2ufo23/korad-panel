@@ -164,32 +164,32 @@
         <ResourceDictionary x:Key="Dark">
           <!-- Buttons: subtle top-to-bottom gradients -->
           <LinearGradientBrush x:Key="ButtonBackground" StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#36393E" />
-            <GradientStop Offset="1" Color="#2B2D31" />
+            <GradientStop Offset="0" Color="#253757" />
+            <GradientStop Offset="1" Color="#1B2A46" />
           </LinearGradientBrush>
           <LinearGradientBrush x:Key="ButtonBackgroundPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#41454B" />
-            <GradientStop Offset="1" Color="#33363B" />
+            <GradientStop Offset="0" Color="#2E4369" />
+            <GradientStop Offset="1" Color="#22355A" />
           </LinearGradientBrush>
-          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#25272A" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#15213A" />
           <LinearGradientBrush x:Key="ToggleButtonBackground" StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#36393E" />
-            <GradientStop Offset="1" Color="#2B2D31" />
+            <GradientStop Offset="0" Color="#253757" />
+            <GradientStop Offset="1" Color="#1B2A46" />
           </LinearGradientBrush>
           <LinearGradientBrush x:Key="ToggleButtonBackgroundPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#41454B" />
-            <GradientStop Offset="1" Color="#33363B" />
+            <GradientStop Offset="0" Color="#2E4369" />
+            <GradientStop Offset="1" Color="#22355A" />
           </LinearGradientBrush>
-          <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#25272A" />
+          <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#15213A" />
           <LinearGradientBrush x:Key="RepeatButtonBackground" StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#36393E" />
-            <GradientStop Offset="1" Color="#2B2D31" />
+            <GradientStop Offset="0" Color="#253757" />
+            <GradientStop Offset="1" Color="#1B2A46" />
           </LinearGradientBrush>
           <LinearGradientBrush x:Key="RepeatButtonBackgroundPointerOver" StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#41454B" />
-            <GradientStop Offset="1" Color="#33363B" />
+            <GradientStop Offset="0" Color="#2E4369" />
+            <GradientStop Offset="1" Color="#22355A" />
           </LinearGradientBrush>
-          <SolidColorBrush x:Key="RepeatButtonBackgroundPressed" Color="#25272A" />
+          <SolidColorBrush x:Key="RepeatButtonBackgroundPressed" Color="#15213A" />
           <LinearGradientBrush x:Key="AccentButtonBackground" StartPoint="0%,0%" EndPoint="0%,100%">
             <GradientStop Offset="0" Color="#4A97EA" />
             <GradientStop Offset="1" Color="#2C77CF" />
@@ -200,99 +200,99 @@
           </LinearGradientBrush>
           <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#2468B8" />
           <LinearGradientBrush x:Key="TopBarBrush" StartPoint="0%,0%" EndPoint="100%,0%">
-            <GradientStop Offset="0" Color="#282A2F" />
-            <GradientStop Offset="1" Color="#1E2532" />
+            <GradientStop Offset="0" Color="#1A2843" />
+            <GradientStop Offset="1" Color="#1B3058" />
           </LinearGradientBrush>
           <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-            <GradientStop Offset="0" Color="#1D1F23" />
-            <GradientStop Offset="1" Color="#141518" />
+            <GradientStop Offset="0" Color="#121D33" />
+            <GradientStop Offset="1" Color="#09111F" />
           </LinearGradientBrush>
           <LinearGradientBrush x:Key="CardBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#272A2E" />
-            <GradientStop Offset="1" Color="#212225" />
+            <GradientStop Offset="0" Color="#1A2742" />
+            <GradientStop Offset="1" Color="#142036" />
           </LinearGradientBrush>
-          <SolidColorBrush x:Key="CardBorderBrush" Color="#36383C" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#2A3A57" />
           <LinearGradientBrush x:Key="StatusBarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
-            <GradientStop Offset="0" Color="#232427" />
-            <GradientStop Offset="1" Color="#1B1C1F" />
+            <GradientStop Offset="0" Color="#17233B" />
+            <GradientStop Offset="1" Color="#0F192C" />
           </LinearGradientBrush>
-          <SolidColorBrush x:Key="SectionBrush" Color="#B4BAC3" />
-          <SolidColorBrush x:Key="MutedBrush" Color="#9AA0A8" />
-          <SolidColorBrush x:Key="InsetBrush" Color="#1C1D20" />
+          <SolidColorBrush x:Key="SectionBrush" Color="#A9BCDB" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#8FA2C2" />
+          <SolidColorBrush x:Key="InsetBrush" Color="#111B30" />
 
-          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#232427" />
-          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#2A2B2F" />
-          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#1E1F22" />
-          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#36383C" />
-          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#36383C" />
-          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#36383C" />
-          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#232427" />
-          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#36383C" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#17233B" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#1D2B47" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#13203A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#17233B" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#2A3A57" />
 
           <!-- Control borders: same grey as the card borders -->
-          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#36383C" />
-          <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4A4D53" />
-          <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#36383C" />
+          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#2A3A57" />
+          <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#3B5078" />
+          <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#2A3A57" />
           <SolidColorBrush x:Key="TextControlButtonBorderBrush" Color="Transparent" />
           <SolidColorBrush x:Key="TextControlButtonBorderBrushPointerOver" Color="Transparent" />
           <SolidColorBrush x:Key="TextControlButtonBorderBrushPressed" Color="Transparent" />
-          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#36383C" />
-          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4A4D53" />
-          <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#4A4D53" />
-          <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="#36383C" />
-          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#36383C" />
-          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#36383C" />
-          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#4A4D53" />
-          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#4A4D53" />
-          <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#36383C" />
-          <SolidColorBrush x:Key="RepeatButtonBorderBrush" Color="#36383C" />
-          <SolidColorBrush x:Key="RepeatButtonBorderBrushPointerOver" Color="#4A4D53" />
-          <SolidColorBrush x:Key="RepeatButtonBorderBrushPressed" Color="#4A4D53" />
-          <SolidColorBrush x:Key="RepeatButtonBorderBrushDisabled" Color="#36383C" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#36383C" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#4A4D53" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed" Color="#4A4D53" />
-          <SolidColorBrush x:Key="ToggleButtonBorderBrushDisabled" Color="#36383C" />
-          <SolidColorBrush x:Key="CheckBoxBorderBrushUnchecked" Color="#36383C" />
-          <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedPointerOver" Color="#4A4D53" />
-          <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedPressed" Color="#4A4D53" />
-          <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedDisabled" Color="#36383C" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#3B5078" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#3B5078" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#3B5078" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#3B5078" />
+          <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#2A3A57" />
+          <SolidColorBrush x:Key="RepeatButtonBorderBrush" Color="#2A3A57" />
+          <SolidColorBrush x:Key="RepeatButtonBorderBrushPointerOver" Color="#3B5078" />
+          <SolidColorBrush x:Key="RepeatButtonBorderBrushPressed" Color="#3B5078" />
+          <SolidColorBrush x:Key="RepeatButtonBorderBrushDisabled" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="#2A3A57" />
+          <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="#3B5078" />
+          <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed" Color="#3B5078" />
+          <SolidColorBrush x:Key="ToggleButtonBorderBrushDisabled" Color="#2A3A57" />
+          <SolidColorBrush x:Key="CheckBoxBorderBrushUnchecked" Color="#2A3A57" />
+          <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedPointerOver" Color="#3B5078" />
+          <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedPressed" Color="#3B5078" />
+          <SolidColorBrush x:Key="CheckBoxBorderBrushUncheckedDisabled" Color="#2A3A57" />
                   <!-- Input backgrounds: same as the V/A displays (DisplayBrush) -->
-          <SolidColorBrush x:Key="TextControlBackground" Color="#1D1E21" />
-          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#232529" />
-          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1D1E21" />
-          <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#1D1E21" />
-          <SolidColorBrush x:Key="ComboBoxBackground" Color="#1D1E21" />
-          <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="#1D1E21" />
-          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#232529" />
-          <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#18191B" />
-          <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#1D1E21" />
-          <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#1D1E21" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#0F1A2E" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#14213A" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0F1A2E" />
+          <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#0F1A2E" />
+          <SolidColorBrush x:Key="ComboBoxBackground" Color="#0F1A2E" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="#0F1A2E" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#14213A" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#0D1628" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#0F1A2E" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#0F1A2E" />
           <!-- V/A displays -->
-          <SolidColorBrush x:Key="DisplayBrush" Color="#1D1E21" />
-          <SolidColorBrush x:Key="DisplayLabelBrush" Color="#8A8F96" />
+          <SolidColorBrush x:Key="DisplayBrush" Color="#0F1A2E" />
+          <SolidColorBrush x:Key="DisplayLabelBrush" Color="#8394B5" />
           <SolidColorBrush x:Key="ReadingDigitsBrush" Color="#FF3030" />
           <SolidColorBrush x:Key="ReadingUnitBrush" Color="#D62828" />
           <SolidColorBrush x:Key="SetpointDigitsBrush" Color="#3DDC6A" />
           <SolidColorBrush x:Key="SetpointUnitBrush" Color="#2FB858" />
           <!-- Chart (background = DisplayBrush) -->
-          <SolidColorBrush x:Key="ChartGridBrush" Color="#80606060" />
-          <SolidColorBrush x:Key="ChartFrameBrush" Color="#808080" />
-          <SolidColorBrush x:Key="ChartLabelBrush" Color="#B0B8B0" />
+          <SolidColorBrush x:Key="ChartGridBrush" Color="#80405478" />
+          <SolidColorBrush x:Key="ChartFrameBrush" Color="#5C7299" />
+          <SolidColorBrush x:Key="ChartLabelBrush" Color="#A9B8D2" />
           <SolidColorBrush x:Key="ChartVoltageBrush" Color="#4DABF7" />
           <SolidColorBrush x:Key="ChartCurrentBrush" Color="#51CF66" />
           <SolidColorBrush x:Key="ChartCcBrush" Color="#55C62828" />
           <SolidColorBrush x:Key="ChartCcLegendBrush" Color="#99C62828" />
           <!-- Slider track (unfilled part) -->
-          <SolidColorBrush x:Key="SliderTrackFill" Color="#4A4D53" />
-          <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#575B62" />
-          <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#575B62" />
-          <SolidColorBrush x:Key="SliderThumbFillBrush" Color="#1D1E21" />
+          <SolidColorBrush x:Key="SliderTrackFill" Color="#3B5078" />
+          <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#4A6290" />
+          <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#4A6290" />
+          <SolidColorBrush x:Key="SliderThumbFillBrush" Color="#0F1A2E" />
           <!-- check box frame (the visible box): same as the input field borders -->
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#36383C" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#4A4D53" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#4A4D53" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" Color="#36383C" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#2A3A57" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#3B5078" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" Color="#3B5078" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedDisabled" Color="#2A3A57" />
           <!-- programmed test: row of the step being executed -->
           <SolidColorBrush x:Key="ProgramActiveStepBrush" Color="#1F4A2A" />
           <SolidColorBrush x:Key="ChartPowerBrush" Color="#FF922B" />
