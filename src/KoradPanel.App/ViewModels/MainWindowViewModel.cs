@@ -28,6 +28,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             new MemoryStore(_settings, () => _settingsService.Save(_settings)), _settings.ChartAutoScale);
         Program = new ProgramTestViewModel(ControlPanel, Connection, AddLog);
         _showProgramPanel = _settings.ShowProgramPanel;
+        ControlPanel.LiveSetpoints = _settings.LiveSetpoints;
         ControlPanel.ShowVoltageTrace = _settings.ChartShowVoltage;
         ControlPanel.ShowCurrentTrace = _settings.ChartShowCurrent;
         ControlPanel.ShowPowerTrace = _settings.ChartShowPower;
@@ -86,6 +87,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _settings.LogExpanded = LogExpanded;
         _settings.ShowProgramPanel = ShowProgramPanel;
         _settings.ChartAutoScale = ControlPanel.ChartAutoScale;
+        _settings.LiveSetpoints = ControlPanel.LiveSetpoints;
         _settings.ChartShowVoltage = ControlPanel.ShowVoltageTrace;
         _settings.ChartShowCurrent = ControlPanel.ShowCurrentTrace;
         _settings.ChartShowPower = ControlPanel.ShowPowerTrace;

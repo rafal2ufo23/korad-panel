@@ -27,6 +27,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         _selectedTheme = ThemeOptions.First(o => o.Value == main.Theme);
         _pollIntervalMs = main.ControlPanel.PollIntervalMs;
         _selectedChartWindow = main.ControlPanel.SelectedChartWindow;
+        _liveSetpoints = main.ControlPanel.LiveSetpoints;
     }
 
     /// <summary>Raised when the window should close.</summary>
@@ -52,6 +53,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
     /// <summary>Live preview; reverted on cancel.</summary>
     partial void OnSelectedLanguageChanged(LanguageInfo value) => Loc.SetLanguage(value.Code);
 
+    // ---------- control panel (applied on Save) ----------
+    [ObservableProperty] private bool _liveSetpoints;
+
     // ---------- measurement (applied on Save) ----------
     [ObservableProperty] private int? _pollIntervalMs;
 
@@ -64,6 +68,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     {
         if (PollIntervalMs is { } ms) _main.ControlPanel.PollIntervalMs = Math.Clamp(ms, 100, 5000);
         _main.ControlPanel.SelectedChartWindow = SelectedChartWindow;
+        _main.ControlPanel.LiveSetpoints = LiveSetpoints;
         _main.Theme = SelectedTheme.Value;
         _main.Language = SelectedLanguage.Code;
         _main.SaveSettings();

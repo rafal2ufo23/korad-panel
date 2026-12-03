@@ -36,6 +36,7 @@ dotnet publish src/KoradPanel.App -c Release -r linux-x64 --self-contained -p:Pu
 * **Top bar** – connection state (model, port), *Connect/Disconnect* and *Settings* buttons.
 * **Settings** (stored in a JSON file):
   * *General* – language (English – default, Polski, Deutsch; with flags), light/dark theme,
+    live setpoint changes (voltage/current sent immediately on every change, no *Set* buttons),
     settings file location;
   * *Communication* – port (with USB VID:PID description, manual entry, automatic power supply
     detection via `*IDN?`), baud rate and line parameters, timeout and delay between commands.

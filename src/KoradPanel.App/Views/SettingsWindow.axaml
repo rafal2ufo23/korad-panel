@@ -71,6 +71,13 @@
             </Border>
             <Border Classes="card">
               <StackPanel Spacing="8">
+                <TextBlock Classes="section" Text="{DynamicResource Set.ControlSection}" />
+                <CheckBox Content="{DynamicResource Set.LiveSetpoints}" IsChecked="{Binding LiveSetpoints}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource Set.LiveSetpointsNote}" />
+              </StackPanel>
+            </Border>
+            <Border Classes="card">
+              <StackPanel Spacing="8">
                 <TextBlock Classes="section" Text="{DynamicResource Set.SettingsFile}" />
                 <SelectableTextBlock Text="{Binding SettingsFilePath}" TextWrapping="Wrap"
                                      FontFamily="Consolas,DejaVu Sans Mono,Menlo,monospace" FontSize="12" />

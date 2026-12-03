@@ -25,6 +25,9 @@ public sealed class AppSettings
     /// <summary>Measurement polling period (VOUT?, IOUT?, STATUS?).</summary>
     public int PollIntervalMs { get; set; } = 300;
 
+    /// <summary>Setpoints are sent to the supply as soon as they change (no Set buttons).</summary>
+    public bool LiveSetpoints { get; set; }
+
     /// <summary>Visible time span of the charts.</summary>
     public int ChartWindowSeconds { get; set; } = 60;
 

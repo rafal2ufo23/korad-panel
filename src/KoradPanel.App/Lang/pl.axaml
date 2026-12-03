@@ -94,6 +94,9 @@
   <sys:String x:Key="Set.Cancel">Anuluj</sys:String>
   <sys:String x:Key="Set.TabGeneral">Ogólne</sys:String>
   <sys:String x:Key="Set.TabComm">Komunikacja</sys:String>
+  <sys:String x:Key="Set.ControlSection">PANEL STEROWANIA</sys:String>
+  <sys:String x:Key="Set.LiveSetpoints">Zmiana nastaw na żywo</sys:String>
+  <sys:String x:Key="Set.LiveSetpointsNote">Napięcie i prąd są wysyłane do zasilacza od razu po zmianie suwakiem, wpisaniu wartości lub przyciskami góra/dół. Przyciski Ustaw są ukryte.</sys:String>
   <sys:String x:Key="Set.TabMeasurement">Pomiary</sys:String>
   <sys:String x:Key="Set.Measurement">POMIARY I WYKRES</sys:String>
   <sys:String x:Key="Set.ChartWindow">Okno czasowe wykresu</sys:String>

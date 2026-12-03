@@ -94,6 +94,9 @@
   <sys:String x:Key="Set.Cancel">Abbrechen</sys:String>
   <sys:String x:Key="Set.TabGeneral">Allgemein</sys:String>
   <sys:String x:Key="Set.TabComm">Kommunikation</sys:String>
+  <sys:String x:Key="Set.ControlSection">BEDIENFELD</sys:String>
+  <sys:String x:Key="Set.LiveSetpoints">Sollwerte live ändern</sys:String>
+  <sys:String x:Key="Set.LiveSetpointsNote">Spannung und Strom werden sofort an das Netzgerät gesendet, wenn sie mit dem Schieberegler, per Eingabe oder mit den Auf/Ab-Tasten geändert werden. Die Setzen-Schaltflächen werden ausgeblendet.</sys:String>
   <sys:String x:Key="Set.TabMeasurement">Messung</sys:String>
   <sys:String x:Key="Set.Measurement">MESSUNG UND DIAGRAMM</sys:String>
   <sys:String x:Key="Set.ChartWindow">Zeitfenster des Diagramms</sys:String>

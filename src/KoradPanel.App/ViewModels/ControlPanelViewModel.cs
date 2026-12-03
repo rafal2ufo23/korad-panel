@@ -141,8 +141,69 @@ public sealed partial class ControlPanelViewModel : ViewModelBase, IDisposable
         set => CurrentSetpoint = Math.Round((decimal)value, 3);
     }
 
-    partial void OnVoltageSetpointChanged(decimal? value) { if (!_suppressCommands) _voltageEditDirty = true; }
-    partial void OnCurrentSetpointChanged(decimal? value) { if (!_suppressCommands) _currentEditDirty = true; }
+    partial void OnVoltageSetpointChanged(decimal? value)
+    {
+        if (_suppressCommands) return;
+        _voltageEditDirty = true;
+        if (LiveSetpoints) _ = LiveSendAsync(voltage: true);
+    }
+
+    partial void OnCurrentSetpointChanged(decimal? value)
+    {
+        if (_suppressCommands) return;
+        _currentEditDirty = true;
+        if (LiveSetpoints) _ = LiveSendAsync(voltage: false);
+    }
+
+    // ---------- live setpoints ----------
+    /// <summary>Minimum pause between two live VSET/ISET commands while the value keeps changing
+    /// (dragging the slider): intermediate values are skipped, the last one is always sent.</summary>
+    private const int LiveSendIntervalMs = 120;
+    private bool _liveVoltageBusy, _liveCurrentBusy;
+
+    /// <summary>
+    /// Setpoints are sent as soon as they change (slider, typing, up/down) instead of with the Set
+    /// buttons, which are hidden. Configured in Settings → General.
+    /// </summary>
+    [ObservableProperty] private bool _liveSetpoints;
+
+    /// <summary>UI thread. Sends the latest voltage/current setpoint; while a send is in progress,
+    /// further changes are picked up by the running loop (only the newest value goes out).</summary>
+    private async Task LiveSendAsync(bool voltage)
+    {
+        if (voltage ? _liveVoltageBusy : _liveCurrentBusy) return;
+        if (voltage) _liveVoltageBusy = true; else _liveCurrentBusy = true;
+        double? sent = null;
+        try
+        {
+            while (LiveSetpoints && IsActive && !IsProgramRunning)
+            {
+                if ((voltage ? VoltageSetpoint : CurrentSetpoint) is not { } setpoint) break;   // empty field
+                var value = voltage
+                    ? Math.Round(Math.Clamp((double)setpoint, 0, MaxVoltage), 2)
+                    : Math.Round(Math.Clamp((double)setpoint, 0, MaxCurrent), 3);
+                if (value == sent) break;   // nothing new since the last command
+
+                if (voltage) await Psu.SetVoltageAsync(value); else await Psu.SetCurrentAsync(value);
+                sent = value;
+                await Task.Delay(LiveSendIntervalMs);
+            }
+        }
+        catch (Exception ex)
+        {
+            _log(LogKind.Error, $"{Loc.T(voltage ? "Err.SetVoltage" : "Err.SetCurrent")}: {Loc.Error(ex)}");
+        }
+        finally
+        {
+            if (voltage) _liveVoltageBusy = false; else _liveCurrentBusy = false;
+        }
+
+        if (sent is not { } s) return;
+        // the supply now holds the value: show it in the setpoint display, let polling update the field again
+        if (voltage) { DeviceVoltageSetpoint = s; if (VoltageSetpoint == (decimal)s) _voltageEditDirty = false; }
+        else { DeviceCurrentSetpoint = s; if (CurrentSetpoint == (decimal)s) _currentEditDirty = false; }
+        UpdateActiveMemory();
+    }
 
     // ---------- memories ----------
     // The protocol cannot report which memory was selected (e.g. with the M1–M5 keys on the front

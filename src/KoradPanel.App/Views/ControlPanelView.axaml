@@ -85,7 +85,8 @@
               </NumericUpDown.KeyBindings>
             </NumericUpDown>
             <Button Grid.Column="2" Classes="accent" Content="{DynamicResource Panel.Apply}" MinWidth="80" HorizontalContentAlignment="Center"
-                    Command="{Binding ApplyVoltageCommand}" />
+                    Command="{Binding ApplyVoltageCommand}"
+                    IsVisible="{Binding !LiveSetpoints}" />
           </Grid>
         </StackPanel>
       </Border>
@@ -130,7 +131,8 @@
               </NumericUpDown.KeyBindings>
             </NumericUpDown>
             <Button Grid.Column="2" Classes="accent" Content="{DynamicResource Panel.Apply}" MinWidth="80" HorizontalContentAlignment="Center"
-                    Command="{Binding ApplyCurrentCommand}" />
+                    Command="{Binding ApplyCurrentCommand}"
+                    IsVisible="{Binding !LiveSetpoints}" />
           </Grid>
         </StackPanel>
       </Border>

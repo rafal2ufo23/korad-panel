@@ -94,6 +94,9 @@
   <sys:String x:Key="Set.Cancel">Cancel</sys:String>
   <sys:String x:Key="Set.TabGeneral">General</sys:String>
   <sys:String x:Key="Set.TabComm">Communication</sys:String>
+  <sys:String x:Key="Set.ControlSection">CONTROL PANEL</sys:String>
+  <sys:String x:Key="Set.LiveSetpoints">Live setpoint changes</sys:String>
+  <sys:String x:Key="Set.LiveSetpointsNote">Voltage and current are sent to the power supply immediately when changed with the slider, typed in or stepped with the up/down buttons. The Set buttons are hidden.</sys:String>
   <sys:String x:Key="Set.TabMeasurement">Measurement</sys:String>
   <sys:String x:Key="Set.Measurement">MEASUREMENT AND CHART</sys:String>
   <sys:String x:Key="Set.ChartWindow">Chart time window</sys:String>
