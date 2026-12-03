@@ -1,0 +1,86 @@
+name: Release
+
+# Publishes the artifacts of an existing "Build" run as a GitHub release.
+# Run it manually (Actions → Release → Run workflow) and enter the run of the build to release;
+# leave it empty to release the latest successful build of main.
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: "Build run ID or URL (empty = latest successful build on main)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # create the tag and the release
+  actions: read     # read the build run and download its artifacts
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Resolve build run
+        id: run
+        env:
+          BUILD_RUN: ${{ inputs.build_run }}
+        run: |
+          if [ -n "$BUILD_RUN" ]; then
+            # accept a bare ID or any run/job URL (…/actions/runs/<id>[/job/<id>])
+            id=$(sed -nE 's#.*runs/([0-9]+).*#\1#p; t; s#^[[:space:]]*([0-9]+)[[:space:]]*$#\1#p' <<< "$BUILD_RUN")
+            [ -n "$id" ] || { echo "::error::Cannot read a run ID from '$BUILD_RUN'"; exit 1; }
+          else
+            id=$(gh run list -R "$REPO" --workflow build.yml --branch main --status success \
+                 --limit 1 --json databaseId -q '.[0].databaseId')
+            [ -n "$id" ] || { echo "::error::No successful Build run found on main"; exit 1; }
+          fi
+
+          run=$(gh api "repos/$REPO/actions/runs/$id")
+          path=$(jq -r .path <<< "$run")
+          conclusion=$(jq -r .conclusion <<< "$run")
+          sha=$(jq -r .head_sha <<< "$run")
+          [ "$path" = ".github/workflows/build.yml" ] || { echo "::error::Run $id is not a Build run ($path)"; exit 1; }
+          [ "$conclusion" = "success" ] || { echo "::error::Build run $id did not succeed ($conclusion)"; exit 1; }
+
+          echo "Releasing build run $id (commit $sha): $(jq -r .html_url <<< "$run")"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: dist
+          pattern: KoradPanel-*
+          merge-multiple: true
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Read version
+        id: version
+        run: |
+          ls -la dist
+          # file names: KoradPanel-<version>-<rid>.zip / .tar.gz
+          version=$(ls dist | sed -nE 's/^KoradPanel-([0-9][0-9.]*)-win-x64\.zip$/\1/p' | head -1)
+          [ -n "$version" ] || { echo "::error::Cannot determine the version from the artifact names"; exit 1; }
+          if gh release view "$version" -R "$REPO" > /dev/null 2>&1; then
+            echo "::error::Release $version already exists"; exit 1
+          fi
+          echo "Version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Create release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SHA: ${{ steps.run.outputs.sha }}
+        run: >
+          gh release create "$VERSION" dist/*
+          -R "$REPO"
+          --target "$SHA"
+          --title "KORAD Panel $VERSION"
+          --generate-notes

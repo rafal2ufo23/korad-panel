@@ -94,34 +94,3 @@ jobs:
           name: KoradPanel-${{ matrix.rid }}
           path: dist/*
           if-no-files-found: error
-
-  release:
-    needs: [version, build]
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Download artifacts
-        uses: actions/download-artifact@v7
-        with:
-          path: dist
-          pattern: KoradPanel-*
-          merge-multiple: true
-
-      - name: Tag commit
-        run: |
-          git tag "$VERSION" "$GITHUB_SHA"
-          git push origin "$VERSION"
-
-      - name: Create release
-        run: >
-          gh release create "$VERSION" dist/*
-          --title "KORAD Panel $VERSION"
-          --generate-notes
-          --verify-tag
