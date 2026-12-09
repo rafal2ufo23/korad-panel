@@ -4,6 +4,15 @@ Cross-platform (Windows / Linux) application for controlling KORAD KA/KD series
 laboratory power supplies — a replacement
 for the manufacturer's original software.
 
+![KORAD Panel – light theme](docs/images/screenshot-light.png)
+
+<details>
+<summary>Dark theme</summary>
+
+![KORAD Panel – dark theme](docs/images/screenshot-dark.png)
+
+</details>
+
 Technology: **.NET 10 + Avalonia UI 12** (MVVM, CommunityToolkit.Mvvm) — the cross-platform
 counterpart of the WPF stack used by Syn3Updater.
 
